@@ -1,0 +1,8 @@
+{
+  "name": "finops-ai-dashboard",
+  "buildCommand": "npm run build",
+  "outputDirectory": ".next",
+  "env": {
+    "AGENTS_URL": "@finops-agents-url"
+  }
+}
