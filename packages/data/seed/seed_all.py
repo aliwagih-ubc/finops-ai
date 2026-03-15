@@ -9,6 +9,9 @@ sys.path.insert(0, os.path.dirname(__file__))
 
 import sqlite3
 from chart_of_accounts import CHART_OF_ACCOUNTS
+from generate_transactions import seed_transactions
+from generate_bank_gl import seed_bank_gl
+from generate_financials import seed_financials
 
 DB_PATH = os.getenv(
     "DB_PATH",
@@ -38,8 +41,11 @@ def seed():
     print(f"Seeding {DB_PATH}...")
     seed_schema(conn)
     seed_chart_of_accounts(conn)
-
     conn.close()
+
+    seed_transactions(DB_PATH)
+    seed_bank_gl(DB_PATH)
+    seed_financials(DB_PATH)
     print("Done.")
 
 
