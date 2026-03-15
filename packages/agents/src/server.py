@@ -145,3 +145,55 @@ def match_invoice(invoice_id: str):
     ), DB_PATH)
 
     return asdict(result)
+
+
+# ── Flux Analysis ──────────────────────────────────────────────────────────────
+
+@app.get("/flux/periods")
+def list_periods():
+    conn = get_db(DB_PATH)
+    rows = conn.execute(
+        "SELECT DISTINCT period FROM financial_statements ORDER BY period"
+    ).fetchall()
+    conn.close()
+    return [r["period"] for r in rows]
+
+
+@app.get("/flux/analyze")
+def analyze_flux(prior: str = "2025-Q2", current: str = "2025-Q3", narratives: bool = False):
+    from flux.analyzer import compute_variances, generate_narrative
+    from dataclasses import asdict as dc_asdict
+
+    conn = get_db(DB_PATH)
+    rows = conn.execute(
+        "SELECT * FROM financial_statements WHERE period IN (?, ?)",
+        (prior, current),
+    ).fetchall()
+    conn.close()
+
+    data = [dict(r) for r in rows]
+    items = compute_variances(data)
+
+    if narratives:
+        for item in items:
+            if item.is_material:
+                item.narrative = generate_narrative(item)
+
+    material_items = [i for i in items if i.is_material]
+
+    log_action(AuditEntry(
+        timestamp=datetime.now(timezone.utc).isoformat(),
+        agent="flux_analysis",
+        action="analyze",
+        input_summary=f"{prior} vs {current}",
+        output_summary=f"{len(material_items)} material variances of {len(items)} total",
+        confidence=1.0,
+    ), DB_PATH)
+
+    return {
+        "prior": prior,
+        "current": current,
+        "items": [dc_asdict(i) for i in items],
+        "material_count": len(material_items),
+        "total_count": len(items),
+    }
