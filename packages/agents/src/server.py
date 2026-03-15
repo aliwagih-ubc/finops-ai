@@ -73,3 +73,75 @@ def update_transaction_status(txn_id: str, body: dict):
     conn.commit()
     conn.close()
     return {"ok": True}
+
+
+# ── Reconciliation & Matching ──────────────────────────────────────────────────
+
+@app.post("/recon/run")
+def run_reconciliation():
+    from recon.matcher import reconcile
+    conn = get_db(DB_PATH)
+    bank = [dict(r) for r in conn.execute("SELECT * FROM bank_statements ORDER BY date").fetchall()]
+    gl = [dict(r) for r in conn.execute("SELECT * FROM gl_entries ORDER BY date").fetchall()]
+    conn.close()
+
+    results = reconcile(bank, gl)
+    matched = [r for r in results if r.match_type in ("exact", "fuzzy")]
+    unmatched = [r for r in results if "unmatched" in r.match_type]
+
+    log_action(AuditEntry(
+        timestamp=datetime.now(timezone.utc).isoformat(),
+        agent="reconciliation",
+        action="run_bank_gl",
+        input_summary=f"{len(bank)} bank + {len(gl)} GL entries",
+        output_summary=f"{len(matched)} matched, {len(unmatched)} exceptions",
+        confidence=len(matched) / max(len(bank), 1),
+    ), DB_PATH)
+
+    return {
+        "matched": [asdict(r) for r in matched],
+        "unmatched": [asdict(r) for r in unmatched],
+        "summary": {
+            "total_bank": len(bank),
+            "total_gl": len(gl),
+            "matched_count": len(matched),
+            "exception_count": len(unmatched),
+            "match_rate": round(len(matched) / max(len(bank), 1), 3),
+        },
+    }
+
+
+@app.get("/recon/invoices")
+def list_invoices(status: str = "unmatched", limit: int = 50):
+    conn = get_db(DB_PATH)
+    rows = conn.execute(
+        "SELECT * FROM invoices WHERE status = ? LIMIT ?", (status, limit)
+    ).fetchall()
+    conn.close()
+    return [dict(r) for r in rows]
+
+
+@app.post("/recon/match-invoice/{invoice_id}")
+def match_invoice(invoice_id: str):
+    from recon.invoice_matcher import match_invoice_to_po
+    conn = get_db(DB_PATH)
+    inv_row = conn.execute("SELECT * FROM invoices WHERE id = ?", (invoice_id,)).fetchone()
+    if not inv_row:
+        raise HTTPException(status_code=404, detail="Invoice not found")
+    invoice = dict(inv_row)
+
+    pos = [dict(r) for r in conn.execute("SELECT * FROM purchase_orders WHERE status = 'open'").fetchall()]
+    conn.close()
+
+    result = match_invoice_to_po(invoice, pos)
+
+    log_action(AuditEntry(
+        timestamp=datetime.now(timezone.utc).isoformat(),
+        agent="reconciliation",
+        action="match_invoice",
+        input_summary=f"{invoice['vendor']} ${invoice['total_amount']:,.2f}",
+        output_summary=f"{result.match_type} (conf={result.confidence:.2f})",
+        confidence=result.confidence,
+    ), DB_PATH)
+
+    return asdict(result)
