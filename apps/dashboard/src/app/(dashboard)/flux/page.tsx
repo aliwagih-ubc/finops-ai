@@ -4,12 +4,12 @@ import { useEffect, useState, useCallback } from "react";
 import { TrendingUp, TrendingDown, Minus, ChevronDown, ChevronUp } from "lucide-react";
 
 interface FluxItem {
-  account_name: string;
+  line_item: string;
   section: string;
-  prior_amount: number;
-  current_amount: number;
-  dollar_variance: number;
-  pct_variance: number;
+  prior_period: number;
+  current_period: number;
+  variance_dollar: number;
+  variance_percent: number;
   is_material: boolean;
   narrative: string;
 }
@@ -77,7 +77,7 @@ export default function FluxPage() {
   }, [prior, current, withNarratives]);
 
   const items = result?.items ?? [];
-  const maxVariance = Math.max(...items.map((i) => Math.abs(i.dollar_variance)), 1);
+  const maxVariance = Math.max(...items.map((i) => Math.abs(i.variance_dollar)), 1);
   const filtered = activeSection === "all" ? items : items.filter((i) => i.section === activeSection);
   const material = filtered.filter((i) => i.is_material);
   const nonMaterial = filtered.filter((i) => !i.is_material);
@@ -196,7 +196,7 @@ export default function FluxPage() {
               </thead>
               <tbody>
                 {[...material, ...nonMaterial].map((item) => {
-                  const key = `${item.account_name}-${item.section}`;
+                  const key = `${item.line_item}-${item.section}`;
                   const isExpanded = expandedItem === key;
                   return [
                     <tr
@@ -205,33 +205,33 @@ export default function FluxPage() {
                       style={{ borderColor: "var(--color-finops-border)" }}
                       onClick={() => setExpandedItem(isExpanded ? null : key)}
                     >
-                      <td className="px-4 py-3 font-medium" style={{ color: "var(--color-finops-text)" }}>{item.account_name}</td>
+                      <td className="px-4 py-3 font-medium" style={{ color: "var(--color-finops-text)" }}>{item.line_item}</td>
                       <td className="px-4 py-3 text-xs" style={{ color: "var(--color-finops-text-secondary)" }}>{item.section}</td>
                       <td className="px-4 py-3 font-mono text-xs" style={{ color: "var(--color-finops-text-secondary)" }}>
-                        ${Math.abs(item.prior_amount).toLocaleString("en-US", { maximumFractionDigits: 0 })}
+                        ${Math.abs(item.prior_period).toLocaleString("en-US", { maximumFractionDigits: 0 })}
                       </td>
                       <td className="px-4 py-3 font-mono text-xs" style={{ color: "var(--color-finops-text-secondary)" }}>
-                        ${Math.abs(item.current_amount).toLocaleString("en-US", { maximumFractionDigits: 0 })}
+                        ${Math.abs(item.current_period).toLocaleString("en-US", { maximumFractionDigits: 0 })}
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-2">
-                          <VarIcon value={item.dollar_variance} />
+                          <VarIcon value={item.variance_dollar} />
                           <span
                             className="font-mono text-xs font-semibold"
-                            style={{ color: item.dollar_variance >= 0 ? "var(--color-finops-green)" : "var(--color-finops-red)" }}
+                            style={{ color: item.variance_dollar >= 0 ? "var(--color-finops-green)" : "var(--color-finops-red)" }}
                           >
-                            {item.dollar_variance >= 0 ? "+" : ""}${item.dollar_variance.toLocaleString("en-US", { maximumFractionDigits: 0 })}
+                            {item.variance_dollar >= 0 ? "+" : ""}${item.variance_dollar.toLocaleString("en-US", { maximumFractionDigits: 0 })}
                           </span>
                         </div>
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-2">
-                          <VarianceBar value={item.dollar_variance} max={maxVariance} />
+                          <VarianceBar value={item.variance_dollar} max={maxVariance} />
                           <span
                             className="font-mono text-xs"
-                            style={{ color: item.pct_variance >= 0 ? "var(--color-finops-green)" : "var(--color-finops-red)" }}
+                            style={{ color: item.variance_percent >= 0 ? "var(--color-finops-green)" : "var(--color-finops-red)" }}
                           >
-                            {item.pct_variance >= 0 ? "+" : ""}{(item.pct_variance * 100).toFixed(1)}%
+                            {item.variance_percent >= 0 ? "+" : ""}{(item.variance_percent * 100).toFixed(1)}%
                           </span>
                         </div>
                       </td>

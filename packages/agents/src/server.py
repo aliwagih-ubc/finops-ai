@@ -7,6 +7,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from anthropic import BadRequestError, AuthenticationError
 
 from common.audit import log_action, get_audit_log, get_db
 from common.models import AuditEntry
@@ -38,7 +39,10 @@ def classify_je(txn: dict):
     ).fetchall()
     conn.close()
 
-    result = classify_transaction(txn, coa)
+    try:
+        result = classify_transaction(txn, coa)
+    except (BadRequestError, AuthenticationError) as e:
+        raise HTTPException(status_code=402, detail=str(e))
 
     log_action(AuditEntry(
         timestamp=datetime.now(timezone.utc).isoformat(),
@@ -197,3 +201,105 @@ def analyze_flux(prior: str = "2025-Q2", current: str = "2025-Q3", narratives: b
         "material_count": len(material_items),
         "total_count": len(items),
     }
+
+
+# ── Policy Agent ───────────────────────────────────────────────────────────────
+
+_policy_chunks: list[dict] | None = None
+
+
+def get_policy_chunks() -> list[dict]:
+    global _policy_chunks
+    if _policy_chunks is None:
+        from policy.embeddings import load_policies
+        _policy_chunks = load_policies()
+    return _policy_chunks
+
+
+@app.post("/policy/chat")
+def policy_chat(body: dict):
+    from policy.chat import answer_policy_question
+    question = body.get("question", "").strip()
+    if not question:
+        raise HTTPException(status_code=400, detail="question required")
+
+    try:
+        result = answer_policy_question(question, get_policy_chunks())
+    except (BadRequestError, AuthenticationError) as e:
+        raise HTTPException(status_code=402, detail=str(e))
+
+    log_action(AuditEntry(
+        timestamp=datetime.now(timezone.utc).isoformat(),
+        agent="policy",
+        action="chat",
+        input_summary=question[:100],
+        output_summary=result.answer[:100],
+        confidence=1.0,
+    ), DB_PATH)
+
+    return {"answer": result.answer, "sources": result.sources}
+
+
+@app.post("/policy/chat/stream")
+def policy_chat_stream(body: dict):
+    from fastapi.responses import StreamingResponse
+    from policy.chat import answer_policy_question_stream
+    question = body.get("question", "").strip()
+    if not question:
+        raise HTTPException(status_code=400, detail="question required")
+
+    return StreamingResponse(
+        answer_policy_question_stream(question, get_policy_chunks()),
+        media_type="text/event-stream",
+    )
+
+
+@app.post("/policy/triage")
+def policy_triage(body: dict):
+    from policy.triage import triage_email
+    from dataclasses import asdict as dc_asdict
+    email_body = body.get("email", "").strip()
+    if not email_body:
+        raise HTTPException(status_code=400, detail="email required")
+
+    try:
+        result = triage_email(email_body, get_policy_chunks())
+    except (BadRequestError, AuthenticationError) as e:
+        raise HTTPException(status_code=402, detail=str(e))
+
+    log_action(AuditEntry(
+        timestamp=datetime.now(timezone.utc).isoformat(),
+        agent="policy",
+        action="triage",
+        input_summary=email_body[:100],
+        output_summary=f"{result.classification} (conf={result.confidence:.2f}): {result.summary}",
+        confidence=result.confidence,
+    ), DB_PATH)
+
+    return dc_asdict(result)
+
+
+@app.get("/policy/sources")
+def list_policy_sources():
+    chunks = get_policy_chunks()
+    sources = sorted({c["source"] for c in chunks})
+    return {"sources": sources, "chunk_count": len(chunks)}
+
+
+# ── Audit Log ──────────────────────────────────────────────────────────────────
+
+@app.get("/audit")
+def get_audit(limit: int = 100):
+    return get_audit_log(limit=limit, db_path=DB_PATH)
+
+
+@app.patch("/audit/{entry_id}")
+def update_audit_entry(entry_id: int, body: dict):
+    conn = get_db(DB_PATH)
+    conn.execute(
+        "UPDATE audit_log SET review_status = ?, reviewed_by = ? WHERE id = ?",
+        (body.get("review_status", "approved"), body.get("reviewed_by", ""), entry_id),
+    )
+    conn.commit()
+    conn.close()
+    return {"ok": True}

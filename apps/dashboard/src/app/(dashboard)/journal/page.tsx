@@ -9,18 +9,18 @@ interface Transaction {
   vendor: string;
   description: string;
   amount: number;
-  category: string;
+  cost_center: string;
+  department: string;
   status: string;
 }
 
 interface JEResult {
   debit_account: string;
-  debit_account_name: string;
   credit_account: string;
-  credit_account_name: string;
   confidence: number;
   needs_review: boolean;
-  explanation: string;
+  memo: string;
+  reasoning: string;
 }
 
 interface ClassifiedRow extends Transaction {
@@ -97,9 +97,6 @@ function ReviewPanel({ row, onClose, onApprove }: {
           <div className="font-mono text-sm font-semibold" style={{ color: "var(--color-finops-text)" }}>
             {je.debit_account}
           </div>
-          <div className="text-xs mt-0.5" style={{ color: "var(--color-finops-text-secondary)" }}>
-            {je.debit_account_name}
-          </div>
         </div>
         <div
           className="rounded-lg p-3 border"
@@ -111,9 +108,6 @@ function ReviewPanel({ row, onClose, onApprove }: {
           <div className="font-mono text-sm font-semibold" style={{ color: "var(--color-finops-text)" }}>
             {je.credit_account}
           </div>
-          <div className="text-xs mt-0.5" style={{ color: "var(--color-finops-text-secondary)" }}>
-            {je.credit_account_name}
-          </div>
         </div>
       </div>
 
@@ -121,9 +115,18 @@ function ReviewPanel({ row, onClose, onApprove }: {
         className="rounded-lg p-3 text-xs border"
         style={{ background: "var(--color-finops-bg)", borderColor: "var(--color-finops-border)", color: "var(--color-finops-text-secondary)" }}
       >
-        <span className="font-semibold" style={{ color: "var(--color-finops-text)" }}>AI Reasoning: </span>
-        {je.explanation}
+        <span className="font-semibold" style={{ color: "var(--color-finops-text)" }}>Memo: </span>
+        {je.memo}
       </div>
+      {je.reasoning && (
+        <div
+          className="rounded-lg p-3 text-xs border"
+          style={{ background: "var(--color-finops-bg)", borderColor: "var(--color-finops-border)", color: "var(--color-finops-text-secondary)" }}
+        >
+          <span className="font-semibold" style={{ color: "var(--color-finops-text)" }}>Reasoning: </span>
+          {je.reasoning}
+        </div>
+      )}
 
       <div className="flex items-center justify-between pt-1">
         <div className="flex items-center gap-2">
@@ -183,7 +186,8 @@ export default function JournalPage() {
           vendor: row.vendor,
           description: row.description,
           amount: row.amount,
-          category: row.category,
+          cost_center: row.cost_center,
+          department: row.department,
         }),
       });
       if (!res.ok) throw new Error("Classification failed");
@@ -281,7 +285,7 @@ export default function JournalPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr style={{ borderBottom: `1px solid var(--color-finops-border)` }}>
-                  {["Date", "Vendor", "Amount", "Category", "Status", "Confidence", ""].map((h) => (
+                  {["Date", "Vendor", "Amount", "Department", "Status", "Confidence", ""].map((h) => (
                     <th
                       key={h}
                       className="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wide"
@@ -309,8 +313,8 @@ export default function JournalPage() {
                     <td className="px-4 py-3 font-mono font-semibold" style={{ color: "var(--color-finops-text)" }}>
                       ${row.amount.toLocaleString("en-US", { minimumFractionDigits: 2 })}
                     </td>
-                    <td className="px-4 py-3 text-xs capitalize" style={{ color: "var(--color-finops-text-secondary)" }}>
-                      {row.category.replace(/_/g, " ")}
+                    <td className="px-4 py-3 text-xs" style={{ color: "var(--color-finops-text-secondary)" }}>
+                      {row.department}
                     </td>
                     <td className="px-4 py-3">
                       <StatusBadge status={row.status} />

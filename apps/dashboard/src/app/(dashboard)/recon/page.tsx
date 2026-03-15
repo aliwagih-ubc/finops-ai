@@ -4,16 +4,12 @@ import { useEffect, useState, useCallback } from "react";
 import { CheckCircle, AlertTriangle, Play, ChevronDown, ChevronUp } from "lucide-react";
 
 interface ReconMatch {
-  bank_id: string;
-  gl_id: string | null;
+  source_a_id: string;
+  source_b_id: string;
   match_type: string;
   confidence: number;
-  bank_amount: number;
-  gl_amount: number | null;
-  bank_date: string;
-  gl_date: string | null;
-  description: string;
-  variance: number;
+  amount_diff: number;
+  notes: string;
 }
 
 interface ReconSummary {
@@ -41,11 +37,11 @@ interface Invoice {
 }
 
 interface InvoiceMatchResult {
-  invoice_id: string;
-  po_id: string | null;
+  source_a_id: string;
+  source_b_id: string;
   match_type: string;
   confidence: number;
-  variance: number;
+  amount_diff: number;
   notes: string;
 }
 
@@ -53,12 +49,9 @@ function MatchTypeBadge({ type }: { type: string }) {
   const map: Record<string, { label: string; color: string }> = {
     exact: { label: "Exact", color: "var(--color-finops-green)" },
     fuzzy: { label: "Fuzzy", color: "var(--color-finops-amber)" },
-    bank_unmatched: { label: "Bank Only", color: "var(--color-finops-red)" },
-    gl_unmatched: { label: "GL Only", color: "var(--color-finops-red)" },
-    "three-way": { label: "3-Way Match", color: "var(--color-finops-green)" },
-    "amount-mismatch": { label: "Amt Mismatch", color: "var(--color-finops-amber)" },
-    "missing-po": { label: "Missing PO", color: "var(--color-finops-red)" },
-    "duplicate": { label: "Duplicate", color: "var(--color-finops-red)" },
+    unmatched_bank: { label: "Bank Only", color: "var(--color-finops-red)" },
+    unmatched_gl: { label: "GL Only", color: "var(--color-finops-red)" },
+    unmatched_invoice: { label: "No PO Match", color: "var(--color-finops-red)" },
   };
   const cfg = map[type] ?? { label: type, color: "var(--color-finops-text-secondary)" };
   return (
@@ -191,7 +184,7 @@ export default function ReconPage() {
                       <table className="w-full text-xs">
                         <thead>
                           <tr style={{ borderBottom: "1px solid var(--color-finops-border)" }}>
-                            {["Description", "Bank Date", "Bank Amt", "GL Amt", "Variance", "Type", "Confidence"].map((h) => (
+                            {["Bank Entry", "GL Entry", "Notes", "Amt Diff", "Type", "Confidence"].map((h) => (
                               <th key={h} className="text-left px-4 py-2 font-semibold uppercase tracking-wide" style={{ color: "var(--color-finops-text-secondary)" }}>
                                 {h}
                               </th>
@@ -201,19 +194,14 @@ export default function ReconPage() {
                         <tbody>
                           {items.slice(0, 30).map((m, i) => (
                             <tr key={i} className="border-b last:border-b-0" style={{ borderColor: "var(--color-finops-border)" }}>
-                              <td className="px-4 py-2.5" style={{ color: "var(--color-finops-text)" }}>{m.description}</td>
-                              <td className="px-4 py-2.5 font-mono" style={{ color: "var(--color-finops-text-secondary)" }}>{m.bank_date}</td>
-                              <td className="px-4 py-2.5 font-mono font-semibold" style={{ color: "var(--color-finops-text)" }}>
-                                ${m.bank_amount.toLocaleString("en-US", { minimumFractionDigits: 2 })}
-                              </td>
-                              <td className="px-4 py-2.5 font-mono" style={{ color: "var(--color-finops-text-secondary)" }}>
-                                {m.gl_amount != null ? `$${m.gl_amount.toLocaleString("en-US", { minimumFractionDigits: 2 })}` : "—"}
-                              </td>
-                              <td className="px-4 py-2.5 font-mono" style={{ color: Math.abs(m.variance) > 0 ? "var(--color-finops-red)" : "var(--color-finops-green)" }}>
-                                {m.variance !== 0 ? `$${Math.abs(m.variance).toFixed(2)}` : "—"}
+                              <td className="px-4 py-2.5 font-mono text-xs" style={{ color: "var(--color-finops-text-secondary)" }}>{m.source_a_id || "—"}</td>
+                              <td className="px-4 py-2.5 font-mono text-xs" style={{ color: "var(--color-finops-text-secondary)" }}>{m.source_b_id || "—"}</td>
+                              <td className="px-4 py-2.5 text-xs" style={{ color: "var(--color-finops-text)" }}>{m.notes}</td>
+                              <td className="px-4 py-2.5 font-mono text-xs" style={{ color: m.amount_diff > 0 ? "var(--color-finops-red)" : "var(--color-finops-green)" }}>
+                                {m.amount_diff > 0 ? `$${m.amount_diff.toFixed(2)}` : "—"}
                               </td>
                               <td className="px-4 py-2.5"><MatchTypeBadge type={m.match_type} /></td>
-                              <td className="px-4 py-2.5 font-mono" style={{ color: "var(--color-finops-text-secondary)" }}>
+                              <td className="px-4 py-2.5 font-mono text-xs" style={{ color: "var(--color-finops-text-secondary)" }}>
                                 {Math.round(m.confidence * 100)}%
                               </td>
                             </tr>
@@ -295,9 +283,9 @@ export default function ReconPage() {
                         ) : mr ? (
                           <div className="space-y-0.5">
                             <MatchTypeBadge type={mr.match_type} />
-                            {mr.variance !== 0 && (
+                            {mr.amount_diff > 0 && (
                               <div className="text-xs" style={{ color: "var(--color-finops-amber)" }}>
-                                Δ${Math.abs(mr.variance).toFixed(2)}
+                                Δ${mr.amount_diff.toFixed(2)}
                               </div>
                             )}
                           </div>
