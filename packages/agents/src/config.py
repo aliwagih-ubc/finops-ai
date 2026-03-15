@@ -1,0 +1,20 @@
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
+ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
+
+MODEL_FAST = "claude-haiku-4-5-20251001"
+MODEL_SMART = "claude-sonnet-4-6-20250514"
+
+JE_CONFIDENCE_THRESHOLD = 0.85
+JE_MATERIALITY_THRESHOLD = 10_000
+
+RECON_AMOUNT_TOLERANCE = 0.01
+RECON_DATE_WINDOW_DAYS = 3
+
+FLUX_DOLLAR_THRESHOLD = 10_000
+FLUX_PERCENT_THRESHOLD = 0.05
+
+DB_PATH = os.getenv("DB_PATH", "finops.db")
