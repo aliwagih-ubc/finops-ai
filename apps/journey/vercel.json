@@ -1,0 +1,5 @@
+{
+  "name": "finops-ai-journey",
+  "buildCommand": "npm run build",
+  "outputDirectory": ".next"
+}

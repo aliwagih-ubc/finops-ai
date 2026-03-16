@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-finops-blue: #0042E6;
+  --color-finops-blue-dark: #0035B8;
+  --color-finops-green: #16A34A;
+  --color-finops-amber: #D97706;
+  --color-finops-red: #DC2626;
+  --color-finops-bg: #F8FAFC;
+  --color-finops-card: #FFFFFF;
+  --color-finops-text: #1E293B;
+  --color-finops-text-secondary: #64748B;
+  --color-finops-border: #E2E8F0;
+  --color-finops-sidebar: #0F172A;
+  --font-family-sans: 'Inter', system-ui, sans-serif;
+  --font-family-mono: 'JetBrains Mono', 'Fira Code', monospace;
+}
+
+body {
+  font-family: var(--font-family-sans);
+  color: var(--color-finops-text);
+  background: var(--color-finops-bg);
+}
