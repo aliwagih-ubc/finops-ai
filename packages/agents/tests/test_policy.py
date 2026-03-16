@@ -44,8 +44,8 @@ def test_load_policies_returns_chunks():
 def test_answer_policy_question(mock_get_client):
     mock_client = MagicMock()
     mock_get_client.return_value = mock_client
-    mock_client.messages.create.return_value = MagicMock(
-        content=[MagicMock(text="Per FIN-001, expenses over $500 require manager approval.")]
+    mock_client.chat.completions.create.return_value = MagicMock(
+        choices=[MagicMock(message=MagicMock(content="Per FIN-001, expenses over $500 require manager approval."))]
     )
     result = answer_policy_question("What is the approval threshold for expenses?", SAMPLE_CHUNKS)
     assert "approval" in result.answer.lower()
@@ -57,14 +57,14 @@ def test_answer_policy_question(mock_get_client):
 def test_triage_policy_email_drafts_response(mock_chat_client, mock_triage_client):
     mock_triage = MagicMock()
     mock_triage_client.return_value = mock_triage
-    mock_triage.messages.create.return_value = MagicMock(
-        content=[MagicMock(text='{"classification":"policy","confidence":0.9,"summary":"Asking about expense approval"}')]
+    mock_triage.chat.completions.create.return_value = MagicMock(
+        choices=[MagicMock(message=MagicMock(content='{"classification":"policy","confidence":0.9,"summary":"Asking about expense approval"}'))]
     )
 
     mock_chat = MagicMock()
     mock_chat_client.return_value = mock_chat
-    mock_chat.messages.create.return_value = MagicMock(
-        content=[MagicMock(text="Per FIN-001, manager approval is required for expenses over $500.")]
+    mock_chat.chat.completions.create.return_value = MagicMock(
+        choices=[MagicMock(message=MagicMock(content="Per FIN-001, manager approval is required for expenses over $500."))]
     )
 
     email = "Hi Finance team, what is the approval process for expenses above $500? Thanks"
@@ -78,8 +78,8 @@ def test_triage_policy_email_drafts_response(mock_chat_client, mock_triage_clien
 def test_triage_vendor_email_no_draft(mock_get_client):
     mock_client = MagicMock()
     mock_get_client.return_value = mock_client
-    mock_client.messages.create.return_value = MagicMock(
-        content=[MagicMock(text='{"classification":"vendor","confidence":0.85,"summary":"Asking about invoice payment status"}')]
+    mock_client.chat.completions.create.return_value = MagicMock(
+        choices=[MagicMock(message=MagicMock(content='{"classification":"vendor","confidence":0.85,"summary":"Asking about invoice payment status"}'))]
     )
     result = triage_email("Hi, I submitted invoice INV-1234 two weeks ago, when will it be paid?", SAMPLE_CHUNKS)
     assert result.classification == "vendor"

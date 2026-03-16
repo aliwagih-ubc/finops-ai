@@ -1,15 +1,15 @@
-from anthropic import Anthropic
+from openai import OpenAI
 from common.models import PolicyResult
-from config import ANTHROPIC_API_KEY, MODEL_FAST
+from config import OPENAI_API_KEY, MODEL_FAST
 from policy.embeddings import search_policies
 
 _client = None
 
 
-def get_client() -> Anthropic:
+def get_client() -> OpenAI:
     global _client
     if _client is None:
-        _client = Anthropic(api_key=ANTHROPIC_API_KEY)
+        _client = OpenAI(api_key=OPENAI_API_KEY)
     return _client
 
 
@@ -20,23 +20,28 @@ def answer_policy_question(question: str, policy_chunks: list[dict]) -> PolicyRe
     )
 
     client = get_client()
-    response = client.messages.create(
+    response = client.chat.completions.create(
         model=MODEL_FAST,
         max_tokens=600,
-        system=(
-            "You are a finance policy expert for a publicly traded real estate technology company. "
-            "Answer questions concisely by citing specific policy sections. "
-            "If the answer isn't in the provided context, say so clearly. "
-            "When appropriate, offer to draft an email reply."
-        ),
-        messages=[{
-            "role": "user",
-            "content": f"POLICY CONTEXT:\n{context}\n\nQUESTION: {question}"
-        }],
+        messages=[
+            {
+                "role": "system",
+                "content": (
+                    "You are a finance policy expert for a publicly traded real estate technology company. "
+                    "Answer questions concisely by citing specific policy sections. "
+                    "If the answer isn't in the provided context, say so clearly. "
+                    "When appropriate, offer to draft an email reply."
+                ),
+            },
+            {
+                "role": "user",
+                "content": f"POLICY CONTEXT:\n{context}\n\nQUESTION: {question}",
+            },
+        ],
     )
 
     return PolicyResult(
-        answer=response.content[0].text.strip(),
+        answer=response.choices[0].message.content.strip(),
         sources=[{"source": r["source"], "excerpt": r["text"][:200]} for r in relevant],
     )
 
@@ -52,19 +57,27 @@ def answer_policy_question_stream(question: str, policy_chunks: list[dict]):
     client = get_client()
     sources = [{"source": r["source"], "excerpt": r["text"][:200]} for r in relevant]
 
-    with client.messages.stream(
+    stream = client.chat.completions.create(
         model=MODEL_FAST,
         max_tokens=600,
-        system=(
-            "You are a finance policy expert. Answer concisely citing policy sections. "
-            "If unsure, say so."
-        ),
-        messages=[{
-            "role": "user",
-            "content": f"POLICY CONTEXT:\n{context}\n\nQUESTION: {question}"
-        }],
-    ) as stream:
-        for text in stream.text_stream:
+        stream=True,
+        messages=[
+            {
+                "role": "system",
+                "content": (
+                    "You are a finance policy expert. Answer concisely citing policy sections. "
+                    "If unsure, say so."
+                ),
+            },
+            {
+                "role": "user",
+                "content": f"POLICY CONTEXT:\n{context}\n\nQUESTION: {question}",
+            },
+        ],
+    )
+    for chunk in stream:
+        text = chunk.choices[0].delta.content
+        if text:
             yield f"data: {json.dumps({'text': text})}\n\n"
 
     yield f"data: {json.dumps({'sources': sources})}\n\n"

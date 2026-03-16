@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { CheckCircle, AlertTriangle, Play, ChevronDown, ChevronUp } from "lucide-react";
+import { CheckCircle, AlertTriangle, Play, ChevronDown, ChevronUp, Upload, FileText } from "lucide-react";
 
 interface ReconMatch {
   source_a_id: string;
@@ -81,6 +81,9 @@ export default function ReconPage() {
   const [matchResults, setMatchResults] = useState<Record<string, InvoiceMatchResult>>({});
   const [matchingId, setMatchingId] = useState<string | null>(null);
   const [expandedSection, setExpandedSection] = useState<"matched" | "unmatched" | null>("unmatched");
+  const [pdfFile, setPdfFile] = useState<File | null>(null);
+  const [pdfUploading, setPdfUploading] = useState(false);
+  const [pdfResult, setPdfResult] = useState<{ extracted: Record<string, unknown>; match: InvoiceMatchResult } | null>(null);
 
   const loadInvoices = useCallback(async () => {
     try {
@@ -113,6 +116,20 @@ export default function ReconPage() {
       setMatchingId(null);
     }
   }, []);
+
+  const uploadPdf = useCallback(async () => {
+    if (!pdfFile) return;
+    setPdfUploading(true);
+    setPdfResult(null);
+    try {
+      const form = new FormData();
+      form.append("file", pdfFile);
+      const res = await fetch("/api/agents/recon/upload-invoice-pdf", { method: "POST", body: form });
+      if (res.ok) setPdfResult(await res.json());
+    } finally {
+      setPdfUploading(false);
+    }
+  }, [pdfFile]);
 
   const matchAll = useCallback(async () => {
     const unmatched = invoices.filter((inv) => !matchResults[inv.id]);
@@ -310,6 +327,84 @@ export default function ReconPage() {
                 })}
               </tbody>
             </table>
+          )}
+        </div>
+      </section>
+
+      {/* PDF Invoice Upload */}
+      <section>
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="text-sm font-semibold" style={{ color: "var(--color-finops-text)" }}>
+            PDF Invoice Parser &amp; Match
+          </h2>
+        </div>
+        <div
+          className="rounded-xl border p-5 space-y-4"
+          style={{ background: "var(--color-finops-card)", borderColor: "var(--color-finops-border)" }}
+        >
+          <div className="flex items-center gap-3">
+            <label
+              className="flex items-center gap-2 px-4 py-2 rounded-lg border text-sm cursor-pointer hover:opacity-80 transition-opacity"
+              style={{ borderColor: "var(--color-finops-border)", color: "var(--color-finops-text)" }}
+            >
+              <FileText size={14} />
+              {pdfFile ? pdfFile.name : "Choose PDF invoice…"}
+              <input type="file" accept=".pdf" className="hidden" onChange={(e) => { setPdfFile(e.target.files?.[0] ?? null); setPdfResult(null); }} />
+            </label>
+            <button
+              onClick={uploadPdf}
+              disabled={!pdfFile || pdfUploading}
+              className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-white disabled:opacity-50 hover:opacity-90 transition-opacity"
+              style={{ background: "var(--color-finops-blue)" }}
+            >
+              <Upload size={12} />
+              {pdfUploading ? "Parsing…" : "Parse & Match"}
+            </button>
+          </div>
+
+          {pdfResult && (
+            <div className="space-y-3">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <div className="text-xs font-semibold mb-2" style={{ color: "var(--color-finops-text-secondary)" }}>EXTRACTED FROM PDF</div>
+                  <div className="space-y-1 text-xs" style={{ color: "var(--color-finops-text)" }}>
+                    {(["vendor","invoice_number","date","po_number","total"] as const).map((k) => (
+                      <div key={k} className="flex gap-2">
+                        <span className="w-24 shrink-0" style={{ color: "var(--color-finops-text-secondary)" }}>{k.replace(/_/g," ")}</span>
+                        <span className="font-mono">{String(pdfResult.extracted[k] ?? "—")}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-xs font-semibold mb-2" style={{ color: "var(--color-finops-text-secondary)" }}>MATCH RESULT</div>
+                  <div className="space-y-1 text-xs" style={{ color: "var(--color-finops-text)" }}>
+                    <div className="flex gap-2">
+                      <span className="w-24 shrink-0" style={{ color: "var(--color-finops-text-secondary)" }}>type</span>
+                      <MatchTypeBadge type={pdfResult.match.match_type} />
+                    </div>
+                    <div className="flex gap-2">
+                      <span className="w-24 shrink-0" style={{ color: "var(--color-finops-text-secondary)" }}>confidence</span>
+                      <span className="font-mono">{Math.round(pdfResult.match.confidence * 100)}%</span>
+                    </div>
+                    <div className="flex gap-2">
+                      <span className="w-24 shrink-0" style={{ color: "var(--color-finops-text-secondary)" }}>matched PO</span>
+                      <span className="font-mono">{pdfResult.match.source_b_id || "—"}</span>
+                    </div>
+                    <div className="flex gap-2">
+                      <span className="w-24 shrink-0" style={{ color: "var(--color-finops-text-secondary)" }}>notes</span>
+                      <span>{pdfResult.match.notes}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {!pdfFile && (
+            <p className="text-xs" style={{ color: "var(--color-finops-text-secondary)" }}>
+              Upload a vendor PDF invoice — the agent extracts vendor, amount, and PO number, then matches against open purchase orders.
+            </p>
           )}
         </div>
       </section>

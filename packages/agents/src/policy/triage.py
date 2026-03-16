@@ -1,22 +1,22 @@
 import json
-from anthropic import Anthropic
+from openai import OpenAI
 from common.models import EmailTriage
-from config import ANTHROPIC_API_KEY, MODEL_FAST
+from config import OPENAI_API_KEY, MODEL_FAST
 from policy.chat import answer_policy_question
 
 _client = None
 
 
-def get_client() -> Anthropic:
+def get_client() -> OpenAI:
     global _client
     if _client is None:
-        _client = Anthropic(api_key=ANTHROPIC_API_KEY)
+        _client = OpenAI(api_key=OPENAI_API_KEY)
     return _client
 
 
 def triage_email(email_body: str, policy_chunks: list[dict]) -> EmailTriage:
     client = get_client()
-    response = client.messages.create(
+    response = client.chat.completions.create(
         model=MODEL_FAST,
         max_tokens=300,
         messages=[{"role": "user", "content": f"""Classify this inbound finance department email into one of:
@@ -32,7 +32,7 @@ Respond with ONLY valid JSON:
 {{"classification": "...", "confidence": 0.0, "summary": "one sentence summary"}}"""}],
     )
 
-    raw = response.content[0].text.strip()
+    raw = response.choices[0].message.content.strip()
     if raw.startswith("```"):
         raw = raw.split("```")[1]
         if raw.startswith("json"):

@@ -1,14 +1,14 @@
-from anthropic import Anthropic
+from openai import OpenAI
 from common.models import FluxItem
-from config import ANTHROPIC_API_KEY, MODEL_SMART, FLUX_DOLLAR_THRESHOLD, FLUX_PERCENT_THRESHOLD
+from config import OPENAI_API_KEY, MODEL_SMART, FLUX_DOLLAR_THRESHOLD, FLUX_PERCENT_THRESHOLD
 
 _client = None
 
 
-def get_client() -> Anthropic:
+def get_client() -> OpenAI:
     global _client
     if _client is None:
-        _client = Anthropic(api_key=ANTHROPIC_API_KEY)
+        _client = OpenAI(api_key=OPENAI_API_KEY)
     return _client
 
 
@@ -58,7 +58,7 @@ def compute_variances(
 def generate_narrative(item: FluxItem) -> str:
     client = get_client()
     direction = "increased" if item.variance_dollar > 0 else "decreased"
-    response = client.messages.create(
+    response = client.chat.completions.create(
         model=MODEL_SMART,
         max_tokens=250,
         messages=[{"role": "user", "content": f"""You are writing the MD&A section of a 10-Q filing for a real estate technology company.
@@ -71,4 +71,4 @@ Variance: ${item.variance_dollar:,.0f} ({item.variance_percent:.1%}) — {direct
 
 Write in formal SEC filing style. Focus on likely business drivers. Do not speculate beyond what the data implies."""}],
     )
-    return response.content[0].text.strip()
+    return response.choices[0].message.content.strip()

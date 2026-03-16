@@ -1,23 +1,23 @@
 import json
 from dataclasses import asdict
-from anthropic import Anthropic
+from openai import OpenAI
 from common.models import ReconMatch
-from config import ANTHROPIC_API_KEY, MODEL_FAST, RECON_AMOUNT_TOLERANCE
+from config import OPENAI_API_KEY, MODEL_FAST, RECON_AMOUNT_TOLERANCE
 
 _client = None
 
 
-def get_client() -> Anthropic:
+def get_client() -> OpenAI:
     global _client
     if _client is None:
-        _client = Anthropic(api_key=ANTHROPIC_API_KEY)
+        _client = OpenAI(api_key=OPENAI_API_KEY)
     return _client
 
 
 def extract_invoice_data(invoice_text: str) -> dict:
-    """Extract structured data from raw invoice text using Claude."""
+    """Extract structured data from raw invoice text using GPT."""
     client = get_client()
-    response = client.messages.create(
+    response = client.chat.completions.create(
         model=MODEL_FAST,
         max_tokens=400,
         messages=[{"role": "user", "content": f"""Extract structured data from this invoice text.
@@ -37,7 +37,7 @@ Respond with ONLY valid JSON:
   "line_items": [{{"description": "...", "quantity": 1, "unit_price": 0.0, "total": 0.0}}]
 }}"""}],
     )
-    raw = response.content[0].text.strip()
+    raw = response.choices[0].message.content.strip()
     if raw.startswith("```"):
         raw = raw.split("```")[1]
         if raw.startswith("json"):

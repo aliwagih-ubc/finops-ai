@@ -1,15 +1,15 @@
 import json
-from anthropic import Anthropic
+from openai import OpenAI
 from common.models import JournalEntry
-from config import ANTHROPIC_API_KEY, MODEL_FAST, JE_CONFIDENCE_THRESHOLD, JE_MATERIALITY_THRESHOLD
+from config import OPENAI_API_KEY, MODEL_FAST, JE_CONFIDENCE_THRESHOLD, JE_MATERIALITY_THRESHOLD
 
 _client = None
 
 
-def get_client() -> Anthropic:
+def get_client() -> OpenAI:
     global _client
     if _client is None:
-        _client = Anthropic(api_key=ANTHROPIC_API_KEY)
+        _client = OpenAI(api_key=OPENAI_API_KEY)
     return _client
 
 
@@ -48,14 +48,13 @@ def classify_transaction(txn: dict, chart_of_accounts: list) -> JournalEntry:
     prompt = build_je_prompt(txn, chart_of_accounts)
     client = get_client()
 
-    response = client.messages.create(
+    response = client.chat.completions.create(
         model=MODEL_FAST,
         max_tokens=500,
         messages=[{"role": "user", "content": prompt}],
     )
 
-    raw = response.content[0].text.strip()
-    # Strip markdown code fences if present
+    raw = response.choices[0].message.content.strip()
     if raw.startswith("```"):
         raw = raw.split("```")[1]
         if raw.startswith("json"):

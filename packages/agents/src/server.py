@@ -5,9 +5,9 @@ from dataclasses import asdict
 
 sys.path.insert(0, os.path.dirname(__file__))
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from anthropic import BadRequestError, AuthenticationError
+from openai import BadRequestError, AuthenticationError
 
 from common.audit import log_action, get_audit_log, get_db
 from common.models import AuditEntry
@@ -149,6 +149,57 @@ def match_invoice(invoice_id: str):
     ), DB_PATH)
 
     return asdict(result)
+
+
+@app.post("/recon/upload-invoice-pdf")
+async def upload_invoice_pdf_multipart(file: UploadFile):
+    import pdfplumber, io
+    from recon.invoice_matcher import extract_invoice_data, match_invoice_to_po
+
+    if not file.filename.lower().endswith(".pdf"):
+        raise HTTPException(status_code=400, detail="Only PDF files are supported")
+
+    raw_bytes = await file.read()
+    text = ""
+    with pdfplumber.open(io.BytesIO(raw_bytes)) as pdf:
+        for page in pdf.pages:
+            page_text = page.extract_text()
+            if page_text:
+                text += page_text + "\n"
+
+    if not text.strip():
+        raise HTTPException(status_code=422, detail="Could not extract text from PDF")
+
+    try:
+        extracted = extract_invoice_data(text)
+    except (BadRequestError, AuthenticationError) as e:
+        raise HTTPException(status_code=402, detail=str(e))
+
+    conn = get_db(DB_PATH)
+    pos = [dict(r) for r in conn.execute("SELECT * FROM purchase_orders WHERE status = 'open'").fetchall()]
+    conn.close()
+
+    invoice = {
+        "id": f"PDF-{file.filename}",
+        "vendor": extracted.get("vendor", "Unknown"),
+        "total_amount": extracted.get("total", 0),
+        "po_number": extracted.get("po_number", ""),
+    }
+    match = match_invoice_to_po(invoice, pos)
+
+    log_action(AuditEntry(
+        timestamp=datetime.now(timezone.utc).isoformat(),
+        agent="reconciliation",
+        action="upload_invoice_pdf",
+        input_summary=f"{invoice['vendor']} ${invoice['total_amount']:,.2f} (PDF: {file.filename})",
+        output_summary=f"{match.match_type} (conf={match.confidence:.2f})",
+        confidence=match.confidence,
+    ), DB_PATH)
+
+    return {
+        "extracted": extracted,
+        "match": asdict(match),
+    }
 
 
 # ── Flux Analysis ──────────────────────────────────────────────────────────────

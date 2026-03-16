@@ -3,10 +3,10 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
 
-MODEL_FAST = "claude-haiku-4-5-20251001"
-MODEL_SMART = "claude-sonnet-4-6-20250514"
+MODEL_FAST = "gpt-4o-mini"
+MODEL_SMART = "gpt-4o"
 
 JE_CONFIDENCE_THRESHOLD = 0.85
 JE_MATERIALITY_THRESHOLD = 10_000

@@ -158,13 +158,13 @@ function PolicyChat() {
               {msg.text || (streaming && i === messages.length - 1 ? <span className="animate-pulse">…</span> : "")}
               {msg.sources && msg.sources.length > 0 && (
                 <div className="mt-2 pt-2 border-t flex flex-wrap gap-1" style={{ borderColor: "var(--color-finops-border)" }}>
-                  {msg.sources.map((s) => (
+                  {[...new Map(msg.sources.map((s) => [s.source, s])).values()].map((s) => (
                     <span
-                      key={s}
+                      key={s.source}
                       className="text-xs px-1.5 py-0.5 rounded flex items-center gap-1"
                       style={{ background: "var(--color-finops-border)", color: "var(--color-finops-text-secondary)" }}
                     >
-                      <FileText size={9} />{s}
+                      <FileText size={9} />{s.source}
                     </span>
                   ))}
                 </div>

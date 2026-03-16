@@ -52,8 +52,8 @@ def test_skips_items_missing_one_period():
 def test_generate_narrative_returns_text(mock_get_client):
     mock_client = MagicMock()
     mock_get_client.return_value = mock_client
-    mock_client.messages.create.return_value = MagicMock(
-        content=[MagicMock(text="Revenue decreased primarily due to reduced home acquisition volume in Q3 2025.")]
+    mock_client.chat.completions.create.return_value = MagicMock(
+        choices=[MagicMock(message=MagicMock(content="Revenue decreased primarily due to reduced home acquisition volume in Q3 2025."))]
     )
     item = FluxItem(
         line_item="Home Sales Revenue",

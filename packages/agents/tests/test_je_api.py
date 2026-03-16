@@ -9,8 +9,8 @@ client = TestClient(app)
 def test_classify_endpoint(mock_get_client):
     mock_client = MagicMock()
     mock_get_client.return_value = mock_client
-    mock_client.messages.create.return_value = MagicMock(
-        content=[MagicMock(text='{"debit_account":"6220","debit_name":"Cloud Infrastructure","credit_account":"2010","credit_name":"AP - Trade","memo":"Cloud charges","confidence":0.92,"reasoning":"Cloud vendor"}')]
+    mock_client.chat.completions.create.return_value = MagicMock(
+        choices=[MagicMock(message=MagicMock(content='{"debit_account":"6220","debit_name":"Cloud Infrastructure","credit_account":"2010","credit_name":"AP - Trade","memo":"Cloud charges","confidence":0.92,"reasoning":"Cloud vendor"}'))]
     )
     response = client.post("/je/classify", json={
         "id": "TXN-001",
