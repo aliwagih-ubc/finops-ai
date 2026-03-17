@@ -4,7 +4,7 @@ CHUNK_SIZE = 600
 OVERLAP = 100
 POLICIES_DIR = os.path.join(
     os.path.dirname(__file__),
-    "..", "..", "..", "..", "data", "policies"
+    "..", "..", "..", "data", "policies"
 )
 
 

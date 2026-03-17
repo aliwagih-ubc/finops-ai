@@ -42,7 +42,7 @@ def answer_policy_question(question: str, policy_chunks: list[dict]) -> PolicyRe
 
     return PolicyResult(
         answer=response.choices[0].message.content.strip(),
-        sources=[{"source": r["source"], "excerpt": r["text"][:200]} for r in relevant],
+        sources=[{"source": r["source"], "excerpt": r["text"][:200], "score": round(r.get("score", 0), 3)} for r in relevant],
     )
 
 
@@ -55,7 +55,7 @@ def answer_policy_question_stream(question: str, policy_chunks: list[dict]):
     )
 
     client = get_client()
-    sources = [{"source": r["source"], "excerpt": r["text"][:200]} for r in relevant]
+    sources = [{"source": r["source"], "excerpt": r["text"][:200], "score": round(r.get("score", 0), 3)} for r in relevant]
 
     stream = client.chat.completions.create(
         model=MODEL_FAST,

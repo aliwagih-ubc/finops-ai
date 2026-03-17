@@ -2,6 +2,8 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { CheckCircle, AlertTriangle, Play, ChevronDown, ChevronUp, Upload, FileText } from "lucide-react";
+import IntroCard from "@/components/shared/IntroCard";
+import DemoNote from "@/components/shared/DemoNote";
 
 interface ReconMatch {
   source_a_id: string;
@@ -47,13 +49,13 @@ interface InvoiceMatchResult {
 
 function MatchTypeBadge({ type }: { type: string }) {
   const map: Record<string, { label: string; color: string }> = {
-    exact: { label: "Exact", color: "var(--color-finops-green)" },
-    fuzzy: { label: "Fuzzy", color: "var(--color-finops-amber)" },
-    unmatched_bank: { label: "Bank Only", color: "var(--color-finops-red)" },
-    unmatched_gl: { label: "GL Only", color: "var(--color-finops-red)" },
-    unmatched_invoice: { label: "No PO Match", color: "var(--color-finops-red)" },
+    exact: { label: "Exact", color: "var(--color-od-success)" },
+    fuzzy: { label: "Fuzzy", color: "var(--color-od-amber)" },
+    unmatched_bank: { label: "Bank Only", color: "var(--color-od-error)" },
+    unmatched_gl: { label: "GL Only", color: "var(--color-od-error)" },
+    unmatched_invoice: { label: "No PO Match", color: "var(--color-od-error)" },
   };
-  const cfg = map[type] ?? { label: type, color: "var(--color-finops-text-secondary)" };
+  const cfg = map[type] ?? { label: type, color: "var(--color-od-text-secondary)" };
   return (
     <span className="text-xs font-semibold" style={{ color: cfg.color }}>
       {cfg.label}
@@ -64,12 +66,12 @@ function MatchTypeBadge({ type }: { type: string }) {
 function StatCard({ label, value, sub, color }: { label: string; value: string | number; sub?: string; color?: string }) {
   return (
     <div
-      className="rounded-xl border p-4"
-      style={{ background: "var(--color-finops-card)", borderColor: "var(--color-finops-border)" }}
+      className="rounded-2xl border p-4"
+      style={{ background: "var(--color-od-bg-primary)", borderColor: "var(--color-od-bg-tertiary)" }}
     >
-      <div className="text-2xl font-bold" style={{ color: color ?? "var(--color-finops-text)" }}>{value}</div>
-      <div className="text-xs font-medium mt-0.5" style={{ color: "var(--color-finops-text-secondary)" }}>{label}</div>
-      {sub && <div className="text-xs mt-0.5" style={{ color: "var(--color-finops-text-secondary)" }}>{sub}</div>}
+      <div className="text-2xl font-bold" style={{ color: color ?? "var(--color-od-text-primary)" }}>{value}</div>
+      <div className="text-xs font-medium mt-0.5" style={{ color: "var(--color-od-text-secondary)" }}>{label}</div>
+      {sub && <div className="text-xs mt-0.5" style={{ color: "var(--color-od-text-secondary)" }}>{sub}</div>}
     </div>
   );
 }
@@ -84,6 +86,14 @@ export default function ReconPage() {
   const [pdfFile, setPdfFile] = useState<File | null>(null);
   const [pdfUploading, setPdfUploading] = useState(false);
   const [pdfResult, setPdfResult] = useState<{ extracted: Record<string, unknown>; match: InvoiceMatchResult } | null>(null);
+  const [preview, setPreview] = useState<{ bank: Record<string, unknown>[]; gl: Record<string, unknown>[] } | null>(null);
+
+  useEffect(() => {
+    fetch("/api/agents/recon/preview")
+      .then((r) => r.json())
+      .then(setPreview)
+      .catch(() => {});
+  }, []);
 
   const loadInvoices = useCallback(async () => {
     try {
@@ -138,17 +148,136 @@ export default function ReconPage() {
 
   return (
     <div className="space-y-5">
+      <IntroCard
+        id="recon"
+        title="What this agent does"
+        description="The Reconciliation Agent matches transactions across multiple data sources — bank statements against the general ledger, and invoices against purchase orders. It identifies exact matches, fuzzy matches (within tolerance), and exceptions that need human attention, replacing hours of manual spreadsheet reconciliation."
+        bullets={[
+          "Source data preview showing bank statements (Ramp-style) alongside GL entries (NetSuite-style)",
+          "Match visualization with color-coded confidence: green for exact, amber for fuzzy, red for unmatched",
+          "Three-way invoice match detail showing raw invoice and PO data side-by-side"
+        ]}
+        demoNote="Bank and GL data are mock records modelled from Ramp exports and NetSuite GL extracts. In production, these would be pulled directly from Ramp (banking/cards) and NetSuite (GL) via API."
+      />
+
+      {preview && (
+        <div className="grid grid-cols-2 gap-4 mb-5">
+          {/* Bank Statement */}
+          <div className="rounded-2xl border overflow-hidden"
+            style={{ background: "var(--color-od-bg-primary)", borderColor: "var(--color-od-bg-tertiary)" }}
+          >
+            <div className="px-4 py-3 flex items-center justify-between"
+              style={{ borderBottom: "1px solid var(--color-od-bg-tertiary)" }}
+            >
+              <div>
+                <div className="text-xs font-semibold tracking-tight" style={{ color: "var(--color-od-text-primary)" }}>
+                  Bank Statement (Ramp)
+                </div>
+                <div className="text-[10px] mt-0.5" style={{ color: "var(--color-od-text-tertiary)" }}>
+                  First 10 entries
+                </div>
+              </div>
+            </div>
+            <div className="px-3 py-1">
+              <DemoNote>Mock data modelled from Ramp exports. In production: live Ramp API integration.</DemoNote>
+            </div>
+            <table className="w-full text-xs">
+              <thead>
+                <tr style={{ borderBottom: "1px solid var(--color-od-bg-tertiary)" }}>
+                  {["Date", "Description", "Amount", "Ref"].map((h) => (
+                    <th key={h} className="text-left px-3 py-2 font-semibold uppercase tracking-wide"
+                      style={{ color: "var(--color-od-text-tertiary)", fontSize: "10px" }}
+                    >{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {preview.bank.map((b: Record<string, unknown>, i: number) => (
+                  <tr key={i} className="border-b last:border-b-0" style={{ borderColor: "var(--color-od-bg-tertiary)" }}>
+                    <td className="px-3 py-2 font-mono" style={{ color: "var(--color-od-text-secondary)" }}>
+                      {String(b.date ?? "")}
+                    </td>
+                    <td className="px-3 py-2 max-w-32 truncate" style={{ color: "var(--color-od-text-primary)" }}>
+                      {String(b.description ?? "")}
+                    </td>
+                    <td className="px-3 py-2 font-mono text-right" style={{ color: "var(--color-od-text-primary)" }}>
+                      ${Number(b.amount ?? 0).toLocaleString("en-US", { minimumFractionDigits: 2 })}
+                    </td>
+                    <td className="px-3 py-2 font-mono" style={{ color: "var(--color-od-text-tertiary)" }}>
+                      {String(b.reference ?? "—")}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {/* GL Entries */}
+          <div className="rounded-2xl border overflow-hidden"
+            style={{ background: "var(--color-od-bg-primary)", borderColor: "var(--color-od-bg-tertiary)" }}
+          >
+            <div className="px-4 py-3 flex items-center justify-between"
+              style={{ borderBottom: "1px solid var(--color-od-bg-tertiary)" }}
+            >
+              <div>
+                <div className="text-xs font-semibold tracking-tight" style={{ color: "var(--color-od-text-primary)" }}>
+                  General Ledger (Acct 1000 — Cash)
+                </div>
+                <div className="text-[10px] mt-0.5" style={{ color: "var(--color-od-text-tertiary)" }}>
+                  First 10 entries
+                </div>
+              </div>
+            </div>
+            <div className="px-3 py-1">
+              <DemoNote>Mock data modelled from NetSuite GL extract. In production: live NetSuite API.</DemoNote>
+            </div>
+            <table className="w-full text-xs">
+              <thead>
+                <tr style={{ borderBottom: "1px solid var(--color-od-bg-tertiary)" }}>
+                  {["Date", "Description", "Debit", "Credit", "Ref"].map((h) => (
+                    <th key={h} className="text-left px-3 py-2 font-semibold uppercase tracking-wide"
+                      style={{ color: "var(--color-od-text-tertiary)", fontSize: "10px" }}
+                    >{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {preview.gl.map((g: Record<string, unknown>, i: number) => (
+                  <tr key={i} className="border-b last:border-b-0" style={{ borderColor: "var(--color-od-bg-tertiary)" }}>
+                    <td className="px-3 py-2 font-mono" style={{ color: "var(--color-od-text-secondary)" }}>
+                      {String(g.date ?? "")}
+                    </td>
+                    <td className="px-3 py-2 max-w-32 truncate" style={{ color: "var(--color-od-text-primary)" }}>
+                      {String(g.description ?? "")}
+                    </td>
+                    <td className="px-3 py-2 font-mono text-right" style={{ color: "var(--color-od-text-primary)" }}>
+                      {Number(g.debit ?? 0) > 0 ? `$${Number(g.debit).toLocaleString("en-US", { minimumFractionDigits: 2 })}` : "—"}
+                    </td>
+                    <td className="px-3 py-2 font-mono text-right" style={{ color: "var(--color-od-text-primary)" }}>
+                      {Number(g.credit ?? 0) > 0 ? `$${Number(g.credit).toLocaleString("en-US", { minimumFractionDigits: 2 })}` : "—"}
+                    </td>
+                    <td className="px-3 py-2 font-mono" style={{ color: "var(--color-od-text-tertiary)" }}>
+                      {String(g.reference ?? "—")}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
       {/* Bank↔GL Recon */}
       <section>
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-sm font-semibold" style={{ color: "var(--color-finops-text)" }}>
+          <h2 className="text-sm font-semibold" style={{ color: "var(--color-od-text-primary)" }}>
             Bank ↔ GL Reconciliation
           </h2>
           <button
             onClick={runRecon}
             disabled={running}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white disabled:opacity-50 hover:opacity-90 transition-opacity"
-            style={{ background: "var(--color-finops-blue)" }}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-white disabled:opacity-50 hover:opacity-90 transition-opacity"
+            style={{ background: "var(--color-od-blue)" }}
           >
             <Play size={12} />
             {running ? "Running…" : "Run Reconciliation"}
@@ -163,13 +292,13 @@ export default function ReconPage() {
               <StatCard
                 label="Matched"
                 value={result.summary.matched_count}
-                color="var(--color-finops-green)"
+                color="var(--color-od-success)"
                 sub={`${(result.summary.match_rate * 100).toFixed(1)}% rate`}
               />
               <StatCard
                 label="Exceptions"
                 value={result.summary.exception_count}
-                color={result.summary.exception_count > 0 ? "var(--color-finops-red)" : "var(--color-finops-green)"}
+                color={result.summary.exception_count > 0 ? "var(--color-od-error)" : "var(--color-od-success)"}
               />
             </div>
 
@@ -180,29 +309,29 @@ export default function ReconPage() {
               return (
                 <div
                   key={section}
-                  className="rounded-xl border mb-2"
-                  style={{ background: "var(--color-finops-card)", borderColor: "var(--color-finops-border)" }}
+                  className="rounded-2xl border mb-2"
+                  style={{ background: "var(--color-od-bg-primary)", borderColor: "var(--color-od-bg-tertiary)" }}
                 >
                   <button
                     className="w-full flex items-center justify-between px-4 py-3 text-sm font-semibold"
-                    style={{ color: "var(--color-finops-text)" }}
+                    style={{ color: "var(--color-od-text-primary)" }}
                     onClick={() => setExpandedSection(isOpen ? null : section)}
                   >
                     <span className="flex items-center gap-2">
                       {section === "unmatched"
-                        ? <AlertTriangle size={14} style={{ color: "var(--color-finops-amber)" }} />
-                        : <CheckCircle size={14} style={{ color: "var(--color-finops-green)" }} />}
+                        ? <AlertTriangle size={14} style={{ color: "var(--color-od-amber)" }} />
+                        : <CheckCircle size={14} style={{ color: "var(--color-od-success)" }} />}
                       {section === "unmatched" ? "Exceptions" : "Matched"} ({items.length})
                     </span>
                     {isOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
                   </button>
                   {isOpen && (
-                    <div style={{ borderTop: "1px solid var(--color-finops-border)" }}>
+                    <div style={{ borderTop: "1px solid var(--color-od-bg-tertiary)" }}>
                       <table className="w-full text-xs">
                         <thead>
-                          <tr style={{ borderBottom: "1px solid var(--color-finops-border)" }}>
+                          <tr style={{ borderBottom: "1px solid var(--color-od-bg-tertiary)" }}>
                             {["Bank Entry", "GL Entry", "Notes", "Amt Diff", "Type", "Confidence"].map((h) => (
-                              <th key={h} className="text-left px-4 py-2 font-semibold uppercase tracking-wide" style={{ color: "var(--color-finops-text-secondary)" }}>
+                              <th key={h} className="text-left px-4 py-2 font-semibold uppercase tracking-wide" style={{ color: "var(--color-od-text-secondary)" }}>
                                 {h}
                               </th>
                             ))}
@@ -210,15 +339,15 @@ export default function ReconPage() {
                         </thead>
                         <tbody>
                           {items.slice(0, 30).map((m, i) => (
-                            <tr key={i} className="border-b last:border-b-0" style={{ borderColor: "var(--color-finops-border)" }}>
-                              <td className="px-4 py-2.5 font-mono text-xs" style={{ color: "var(--color-finops-text-secondary)" }}>{m.source_a_id || "—"}</td>
-                              <td className="px-4 py-2.5 font-mono text-xs" style={{ color: "var(--color-finops-text-secondary)" }}>{m.source_b_id || "—"}</td>
-                              <td className="px-4 py-2.5 text-xs" style={{ color: "var(--color-finops-text)" }}>{m.notes}</td>
-                              <td className="px-4 py-2.5 font-mono text-xs" style={{ color: m.amount_diff > 0 ? "var(--color-finops-red)" : "var(--color-finops-green)" }}>
+                            <tr key={i} className="border-b last:border-b-0" style={{ borderColor: "var(--color-od-bg-tertiary)" }}>
+                              <td className="px-4 py-2.5 font-mono text-xs" style={{ color: "var(--color-od-text-secondary)" }}>{m.source_a_id || "—"}</td>
+                              <td className="px-4 py-2.5 font-mono text-xs" style={{ color: "var(--color-od-text-secondary)" }}>{m.source_b_id || "—"}</td>
+                              <td className="px-4 py-2.5 text-xs" style={{ color: "var(--color-od-text-primary)" }}>{m.notes}</td>
+                              <td className="px-4 py-2.5 font-mono text-xs" style={{ color: m.amount_diff > 0 ? "var(--color-od-error)" : "var(--color-od-success)" }}>
                                 {m.amount_diff > 0 ? `$${m.amount_diff.toFixed(2)}` : "—"}
                               </td>
                               <td className="px-4 py-2.5"><MatchTypeBadge type={m.match_type} /></td>
-                              <td className="px-4 py-2.5 font-mono text-xs" style={{ color: "var(--color-finops-text-secondary)" }}>
+                              <td className="px-4 py-2.5 font-mono text-xs" style={{ color: "var(--color-od-text-secondary)" }}>
                                 {Math.round(m.confidence * 100)}%
                               </td>
                             </tr>
@@ -235,8 +364,8 @@ export default function ReconPage() {
 
         {!result && !running && (
           <div
-            className="rounded-xl border p-8 text-center text-sm"
-            style={{ background: "var(--color-finops-card)", borderColor: "var(--color-finops-border)", color: "var(--color-finops-text-secondary)" }}
+            className="rounded-2xl border p-8 text-center text-sm"
+            style={{ background: "var(--color-od-bg-primary)", borderColor: "var(--color-od-bg-tertiary)", color: "var(--color-od-text-secondary)" }}
           >
             Click "Run Reconciliation" to match bank statements against the GL
           </div>
@@ -246,34 +375,38 @@ export default function ReconPage() {
       {/* AP Invoice Matching */}
       <section>
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-sm font-semibold" style={{ color: "var(--color-finops-text)" }}>
+          <h2 className="text-sm font-semibold" style={{ color: "var(--color-od-text-primary)" }}>
             AP Invoice Three-Way Match
           </h2>
           <button
             onClick={matchAll}
             disabled={invoices.every((inv) => !!matchResults[inv.id])}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white disabled:opacity-50 hover:opacity-90 transition-opacity"
-            style={{ background: "var(--color-finops-blue)" }}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-white disabled:opacity-50 hover:opacity-90 transition-opacity"
+            style={{ background: "var(--color-od-blue)" }}
           >
             <Play size={12} />
             Match All Invoices
           </button>
         </div>
 
+        <div className="mb-3">
+          <DemoNote>Mock invoices and POs modelled from Deel payment records. In production: pulled from Deel (payroll/contractor invoices) and NetSuite (POs) via API.</DemoNote>
+        </div>
+
         <div
-          className="rounded-xl border overflow-hidden"
-          style={{ background: "var(--color-finops-card)", borderColor: "var(--color-finops-border)" }}
+          className="rounded-2xl border overflow-hidden"
+          style={{ background: "var(--color-od-bg-primary)", borderColor: "var(--color-od-bg-tertiary)" }}
         >
           {invoices.length === 0 ? (
-            <div className="p-8 text-center text-sm" style={{ color: "var(--color-finops-text-secondary)" }}>
+            <div className="p-8 text-center text-sm" style={{ color: "var(--color-od-text-secondary)" }}>
               No unmatched invoices
             </div>
           ) : (
             <table className="w-full text-sm">
               <thead>
-                <tr style={{ borderBottom: "1px solid var(--color-finops-border)" }}>
+                <tr style={{ borderBottom: "1px solid var(--color-od-bg-tertiary)" }}>
                   {["Vendor", "Invoice #", "Date", "Amount", "PO #", "Match Result", ""].map((h) => (
-                    <th key={h} className="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--color-finops-text-secondary)" }}>
+                    <th key={h} className="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--color-od-text-secondary)" }}>
                       {h}
                     </th>
                   ))}
@@ -284,30 +417,30 @@ export default function ReconPage() {
                   const mr = matchResults[inv.id];
                   const isMatching = matchingId === inv.id;
                   return (
-                    <tr key={inv.id} className="border-b last:border-b-0" style={{ borderColor: "var(--color-finops-border)" }}>
-                      <td className="px-4 py-3 font-medium" style={{ color: "var(--color-finops-text)" }}>{inv.vendor}</td>
-                      <td className="px-4 py-3 font-mono text-xs" style={{ color: "var(--color-finops-text-secondary)" }}>{inv.invoice_number}</td>
-                      <td className="px-4 py-3 font-mono text-xs" style={{ color: "var(--color-finops-text-secondary)" }}>{inv.invoice_date}</td>
-                      <td className="px-4 py-3 font-mono font-semibold" style={{ color: "var(--color-finops-text)" }}>
+                    <tr key={inv.id} className="border-b last:border-b-0" style={{ borderColor: "var(--color-od-bg-tertiary)" }}>
+                      <td className="px-4 py-3 font-medium" style={{ color: "var(--color-od-text-primary)" }}>{inv.vendor}</td>
+                      <td className="px-4 py-3 font-mono text-xs" style={{ color: "var(--color-od-text-secondary)" }}>{inv.invoice_number}</td>
+                      <td className="px-4 py-3 font-mono text-xs" style={{ color: "var(--color-od-text-secondary)" }}>{inv.invoice_date}</td>
+                      <td className="px-4 py-3 font-mono font-semibold" style={{ color: "var(--color-od-text-primary)" }}>
                         ${inv.total_amount.toLocaleString("en-US", { minimumFractionDigits: 2 })}
                       </td>
-                      <td className="px-4 py-3 text-xs" style={{ color: "var(--color-finops-text-secondary)" }}>
-                        {inv.po_number ?? <span style={{ color: "var(--color-finops-red)" }}>Missing</span>}
+                      <td className="px-4 py-3 text-xs" style={{ color: "var(--color-od-text-secondary)" }}>
+                        {inv.po_number ?? <span style={{ color: "var(--color-od-error)" }}>Missing</span>}
                       </td>
                       <td className="px-4 py-3">
                         {isMatching ? (
-                          <span className="text-xs animate-pulse" style={{ color: "var(--color-finops-text-secondary)" }}>Matching…</span>
+                          <span className="text-xs animate-pulse" style={{ color: "var(--color-od-text-secondary)" }}>Matching…</span>
                         ) : mr ? (
                           <div className="space-y-0.5">
                             <MatchTypeBadge type={mr.match_type} />
                             {mr.amount_diff > 0 && (
-                              <div className="text-xs" style={{ color: "var(--color-finops-amber)" }}>
+                              <div className="text-xs" style={{ color: "var(--color-od-amber)" }}>
                                 Δ${mr.amount_diff.toFixed(2)}
                               </div>
                             )}
                           </div>
                         ) : (
-                          <span className="text-xs" style={{ color: "var(--color-finops-text-secondary)" }}>—</span>
+                          <span className="text-xs" style={{ color: "var(--color-od-text-secondary)" }}>—</span>
                         )}
                       </td>
                       <td className="px-4 py-3">
@@ -315,8 +448,8 @@ export default function ReconPage() {
                           <button
                             onClick={() => matchInvoice(inv.id)}
                             disabled={isMatching}
-                            className="text-xs px-2 py-1 rounded border disabled:opacity-40 hover:bg-blue-50 transition-colors"
-                            style={{ borderColor: "var(--color-finops-blue)", color: "var(--color-finops-blue)" }}
+                            className="text-xs px-2 py-1 rounded border disabled:opacity-40 hover:bg-[#E0E9FF] transition-colors"
+                            style={{ borderColor: "var(--color-od-blue)", color: "var(--color-od-blue)" }}
                           >
                             Match
                           </button>
@@ -334,18 +467,18 @@ export default function ReconPage() {
       {/* PDF Invoice Upload */}
       <section>
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-sm font-semibold" style={{ color: "var(--color-finops-text)" }}>
+          <h2 className="text-sm font-semibold" style={{ color: "var(--color-od-text-primary)" }}>
             PDF Invoice Parser &amp; Match
           </h2>
         </div>
         <div
-          className="rounded-xl border p-5 space-y-4"
-          style={{ background: "var(--color-finops-card)", borderColor: "var(--color-finops-border)" }}
+          className="rounded-2xl border p-5 space-y-4"
+          style={{ background: "var(--color-od-bg-primary)", borderColor: "var(--color-od-bg-tertiary)" }}
         >
           <div className="flex items-center gap-3">
             <label
               className="flex items-center gap-2 px-4 py-2 rounded-lg border text-sm cursor-pointer hover:opacity-80 transition-opacity"
-              style={{ borderColor: "var(--color-finops-border)", color: "var(--color-finops-text)" }}
+              style={{ borderColor: "var(--color-od-bg-tertiary)", color: "var(--color-od-text-primary)" }}
             >
               <FileText size={14} />
               {pdfFile ? pdfFile.name : "Choose PDF invoice…"}
@@ -354,8 +487,8 @@ export default function ReconPage() {
             <button
               onClick={uploadPdf}
               disabled={!pdfFile || pdfUploading}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-white disabled:opacity-50 hover:opacity-90 transition-opacity"
-              style={{ background: "var(--color-finops-blue)" }}
+              className="flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-semibold text-white disabled:opacity-50 hover:opacity-90 transition-opacity"
+              style={{ background: "var(--color-od-blue)" }}
             >
               <Upload size={12} />
               {pdfUploading ? "Parsing…" : "Parse & Match"}
@@ -366,33 +499,33 @@ export default function ReconPage() {
             <div className="space-y-3">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <div className="text-xs font-semibold mb-2" style={{ color: "var(--color-finops-text-secondary)" }}>EXTRACTED FROM PDF</div>
-                  <div className="space-y-1 text-xs" style={{ color: "var(--color-finops-text)" }}>
+                  <div className="text-xs font-semibold mb-2" style={{ color: "var(--color-od-text-secondary)" }}>EXTRACTED FROM PDF</div>
+                  <div className="space-y-1 text-xs" style={{ color: "var(--color-od-text-primary)" }}>
                     {(["vendor","invoice_number","date","po_number","total"] as const).map((k) => (
                       <div key={k} className="flex gap-2">
-                        <span className="w-24 shrink-0" style={{ color: "var(--color-finops-text-secondary)" }}>{k.replace(/_/g," ")}</span>
+                        <span className="w-24 shrink-0" style={{ color: "var(--color-od-text-secondary)" }}>{k.replace(/_/g," ")}</span>
                         <span className="font-mono">{String(pdfResult.extracted[k] ?? "—")}</span>
                       </div>
                     ))}
                   </div>
                 </div>
                 <div>
-                  <div className="text-xs font-semibold mb-2" style={{ color: "var(--color-finops-text-secondary)" }}>MATCH RESULT</div>
-                  <div className="space-y-1 text-xs" style={{ color: "var(--color-finops-text)" }}>
+                  <div className="text-xs font-semibold mb-2" style={{ color: "var(--color-od-text-secondary)" }}>MATCH RESULT</div>
+                  <div className="space-y-1 text-xs" style={{ color: "var(--color-od-text-primary)" }}>
                     <div className="flex gap-2">
-                      <span className="w-24 shrink-0" style={{ color: "var(--color-finops-text-secondary)" }}>type</span>
+                      <span className="w-24 shrink-0" style={{ color: "var(--color-od-text-secondary)" }}>type</span>
                       <MatchTypeBadge type={pdfResult.match.match_type} />
                     </div>
                     <div className="flex gap-2">
-                      <span className="w-24 shrink-0" style={{ color: "var(--color-finops-text-secondary)" }}>confidence</span>
+                      <span className="w-24 shrink-0" style={{ color: "var(--color-od-text-secondary)" }}>confidence</span>
                       <span className="font-mono">{Math.round(pdfResult.match.confidence * 100)}%</span>
                     </div>
                     <div className="flex gap-2">
-                      <span className="w-24 shrink-0" style={{ color: "var(--color-finops-text-secondary)" }}>matched PO</span>
+                      <span className="w-24 shrink-0" style={{ color: "var(--color-od-text-secondary)" }}>matched PO</span>
                       <span className="font-mono">{pdfResult.match.source_b_id || "—"}</span>
                     </div>
                     <div className="flex gap-2">
-                      <span className="w-24 shrink-0" style={{ color: "var(--color-finops-text-secondary)" }}>notes</span>
+                      <span className="w-24 shrink-0" style={{ color: "var(--color-od-text-secondary)" }}>notes</span>
                       <span>{pdfResult.match.notes}</span>
                     </div>
                   </div>
@@ -402,10 +535,11 @@ export default function ReconPage() {
           )}
 
           {!pdfFile && (
-            <p className="text-xs" style={{ color: "var(--color-finops-text-secondary)" }}>
+            <p className="text-xs" style={{ color: "var(--color-od-text-secondary)" }}>
               Upload a vendor PDF invoice — the agent extracts vendor, amount, and PO number, then matches against open purchase orders.
             </p>
           )}
+          <DemoNote>Mock invoices and POs modelled from Deel payment records. In production: pulled from Deel (payroll/contractor invoices) and NetSuite (POs) via API.</DemoNote>
         </div>
       </section>
     </div>

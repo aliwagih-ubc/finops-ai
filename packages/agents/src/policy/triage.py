@@ -45,10 +45,10 @@ Respond with ONLY valid JSON:
         summary=parsed["summary"],
     )
 
-    # Auto-draft response for policy emails with sufficient confidence
-    if result.classification == "policy" and result.confidence >= 0.7:
+    # Auto-draft response using relevant policy context
+    if result.confidence >= 0.5:
         policy_result = answer_policy_question(email_body, policy_chunks)
         result.draft_response = policy_result.answer
-        result.policy_sources = policy_result.sources
+        result.policy_sources = [s["source"] for s in policy_result.sources]
 
     return result

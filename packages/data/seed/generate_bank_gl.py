@@ -14,6 +14,42 @@ from datetime import date, timedelta
 SEED = 43
 random.seed(SEED)
 
+BANK_DESCS = [
+    "ACH Credit — OPENDOOR HOMES — DealRamp TX-{ref}",
+    "Wire Out — First American Title — Escrow #E-{ref}",
+    "ACH Debit — ServiceMaster Restore — Invoice {ref}",
+    "Card Purchase — AWS — Cloud infrastructure",
+    "Card Purchase — Snowflake — Data warehouse",
+    "ACH Debit — ADP — Payroll bi-weekly",
+    "Wire Out — Old Republic Title — Closing #{ref}",
+    "Card Purchase — Zillow Group — Listing fees",
+    "ACH Credit — Home sale proceeds — TX-{ref}",
+    "Wire Out — Deel — Contractor payment #{ref}",
+    "ACH Debit — Ramp Financial — Expense reimbursement",
+    "Card Purchase — Google Cloud — GCP services",
+    "Wire Out — Cooley LLP — Legal retainer",
+    "ACH Debit — Travelers — Insurance premium",
+    "Card Purchase — Home Depot Pro — Materials #{ref}",
+]
+
+GL_DESCS = [
+    "JE-{ref} Home acquisition — cash disbursement",
+    "JE-{ref} Revenue recognition — home sale closing",
+    "JE-{ref} Vendor payment — renovation contractor",
+    "JE-{ref} Cloud infrastructure — monthly accrual",
+    "JE-{ref} Payroll — bi-weekly processing",
+    "JE-{ref} Title & closing costs — escrow disbursement",
+    "JE-{ref} Marketing expense — digital advertising",
+    "JE-{ref} SaaS subscription — monthly license",
+    "JE-{ref} Insurance — premium payment",
+    "JE-{ref} Contractor payment — Deel remittance",
+    "JE-{ref} Legal expense — professional services",
+    "JE-{ref} Interest expense — credit facility",
+    "JE-{ref} Property tax — holding cost accrual",
+    "JE-{ref} Inventory adjustment — NRV writedown",
+    "JE-{ref} Utilities — property holding cost",
+]
+
 
 def generate_bank_gl_pairs(
     start_date: date = date(2025, 9, 1),
@@ -23,13 +59,6 @@ def generate_bank_gl_pairs(
     bank = []
     gl = []
     running_balance = 2_500_000.00
-
-    DESC_POOL = [
-        "Wire transfer", "ACH payment", "Check deposit",
-        "Vendor payment", "Payroll", "Tax payment",
-        "Interest income", "Service fee", "Refund",
-        "Home purchase", "Renovation disbursement",
-    ]
 
     for day_offset in range(days):
         current_date = start_date + timedelta(days=day_offset)
@@ -43,7 +72,8 @@ def generate_bank_gl_pairs(
             if is_debit:
                 amount = -amount
 
-            desc = random.choice(DESC_POOL)
+            bank_desc = random.choice(BANK_DESCS).format(ref=entry_id[:6])
+            gl_desc = random.choice(GL_DESCS).format(ref=entry_id[:6])
             running_balance += amount
             roll = random.random()
 
@@ -52,17 +82,17 @@ def generate_bank_gl_pairs(
                 bank.append({
                     "id": f"BNK-{entry_id}",
                     "date": current_date.isoformat(),
-                    "description": desc,
+                    "description": bank_desc,
                     "amount": round(amount - random.uniform(5, 50), 2),
                     "balance": round(running_balance, 2),
                     "reference": f"REF-{entry_id}",
-                    "bank_name": "Chase",
+                    "bank_name": "Ramp",
                 })
                 gl.append({
                     "id": f"GL-{entry_id}",
                     "date": current_date.isoformat(),
                     "account_code": "1000",
-                    "description": desc,
+                    "description": gl_desc,
                     "debit": abs(amount) if amount > 0 else 0,
                     "credit": abs(amount) if amount < 0 else 0,
                     "reference": f"REF-{entry_id}",
@@ -73,17 +103,17 @@ def generate_bank_gl_pairs(
                 bank.append({
                     "id": f"BNK-{entry_id}",
                     "date": bank_date.isoformat(),
-                    "description": desc,
+                    "description": bank_desc,
                     "amount": amount,
                     "balance": round(running_balance, 2),
                     "reference": f"REF-{entry_id}",
-                    "bank_name": "Chase",
+                    "bank_name": "Ramp",
                 })
                 gl.append({
                     "id": f"GL-{entry_id}",
                     "date": current_date.isoformat(),
                     "account_code": "1000",
-                    "description": desc,
+                    "description": gl_desc,
                     "debit": abs(amount) if amount > 0 else 0,
                     "credit": abs(amount) if amount < 0 else 0,
                     "reference": f"REF-{entry_id}",
@@ -93,11 +123,11 @@ def generate_bank_gl_pairs(
                 bank.append({
                     "id": f"BNK-{entry_id}",
                     "date": current_date.isoformat(),
-                    "description": desc,
+                    "description": bank_desc,
                     "amount": amount,
                     "balance": round(running_balance, 2),
                     "reference": f"REF-{entry_id}",
-                    "bank_name": "Chase",
+                    "bank_name": "Ramp",
                 })
             elif roll < 0.05:
                 # GL only
@@ -105,7 +135,7 @@ def generate_bank_gl_pairs(
                     "id": f"GL-{entry_id}",
                     "date": current_date.isoformat(),
                     "account_code": "1000",
-                    "description": desc,
+                    "description": gl_desc,
                     "debit": abs(amount) if amount > 0 else 0,
                     "credit": abs(amount) if amount < 0 else 0,
                     "reference": f"REF-{entry_id}",
@@ -115,17 +145,17 @@ def generate_bank_gl_pairs(
                 bank.append({
                     "id": f"BNK-{entry_id}",
                     "date": current_date.isoformat(),
-                    "description": desc,
+                    "description": bank_desc,
                     "amount": amount,
                     "balance": round(running_balance, 2),
                     "reference": f"REF-{entry_id}",
-                    "bank_name": "Chase",
+                    "bank_name": "Ramp",
                 })
                 gl.append({
                     "id": f"GL-{entry_id}",
                     "date": current_date.isoformat(),
                     "account_code": "1000",
-                    "description": desc,
+                    "description": gl_desc,
                     "debit": abs(amount) if amount > 0 else 0,
                     "credit": abs(amount) if amount < 0 else 0,
                     "reference": f"REF-{entry_id}",

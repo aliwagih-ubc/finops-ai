@@ -19,16 +19,16 @@ function PhaseCard({
 }) {
   return (
     <div
-      className="rounded-xl border p-6"
-      style={{ background: "var(--color-finops-card)", borderColor: "var(--color-finops-border)" }}
+      className="rounded-2xl border p-6"
+      style={{ background: "var(--color-od-bg-primary)", borderColor: "var(--color-od-bg-tertiary)" }}
     >
       <div className="flex items-start justify-between mb-4">
         <div>
           <div className="text-xs font-bold uppercase tracking-widest mb-1" style={{ color }}>
             {phase}
           </div>
-          <h3 className="text-xl font-bold" style={{ color: "var(--color-finops-text)" }}>{title}</h3>
-          <p className="text-sm mt-1" style={{ color: "var(--color-finops-text-secondary)" }}>{subtitle}</p>
+          <h3 className="text-xl font-bold" style={{ color: "var(--color-od-text-primary)" }}>{title}</h3>
+          <p className="text-sm mt-1" style={{ color: "var(--color-od-text-secondary)" }}>{subtitle}</p>
         </div>
         <div
           className="text-xs font-semibold px-3 py-1.5 rounded-full flex-shrink-0 ml-4"
@@ -40,12 +40,12 @@ function PhaseCard({
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <div className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: "var(--color-finops-text-secondary)" }}>
+          <div className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: "var(--color-od-text-secondary)" }}>
             Activities
           </div>
           <ul className="space-y-1.5">
             {items.map((item) => (
-              <li key={item} className="flex gap-2 text-xs" style={{ color: "var(--color-finops-text-secondary)" }}>
+              <li key={item} className="flex gap-2 text-xs" style={{ color: "var(--color-od-text-secondary)" }}>
                 <CheckCircle size={12} className="mt-0.5 flex-shrink-0" style={{ color }} />
                 {item}
               </li>
@@ -53,13 +53,13 @@ function PhaseCard({
           </ul>
         </div>
         <div>
-          <div className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: "var(--color-finops-text-secondary)" }}>
+          <div className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: "var(--color-od-text-secondary)" }}>
             Success Metrics
           </div>
           <ul className="space-y-1.5">
             {metrics.map((metric) => (
-              <li key={metric} className="flex gap-2 text-xs" style={{ color: "var(--color-finops-text-secondary)" }}>
-                <TrendingUp size={12} className="mt-0.5 flex-shrink-0" style={{ color: "var(--color-finops-green)" }} />
+              <li key={metric} className="flex gap-2 text-xs" style={{ color: "var(--color-od-text-secondary)" }}>
+                <TrendingUp size={12} className="mt-0.5 flex-shrink-0" style={{ color: "var(--color-od-success)" }} />
                 {metric}
               </li>
             ))}
@@ -76,7 +76,7 @@ const PHASES = [
     title: "Shadow Mode",
     subtitle: "AI generates draft entries and suggestions. Humans review everything before anything is posted. No AI actions reach production systems.",
     duration: "Weeks 1–4",
-    color: "var(--color-finops-blue)",
+    color: "var(--color-od-blue)",
     items: [
       "Deploy agents in read-only mode alongside existing workflow",
       "AI classifies every transaction — human posts to GL",
@@ -96,12 +96,12 @@ const PHASES = [
     title: "Draft & Approve",
     subtitle: "High-confidence AI decisions are drafted automatically. Humans approve with one click before posting. Low-confidence and high-value transactions still require full review.",
     duration: "Weeks 5–10",
-    color: "var(--color-finops-amber)",
+    color: "var(--color-od-amber)",
     items: [
       "Enable auto-draft for transactions where AI confidence ≥ 90% AND amount < $5,000",
       "Human approval required before any GL posting",
       "Policy chat enabled for internal use — all queries logged",
-      "Email triage running in parallel — draft responses surfaced for review",
+      "Email triage running — auto-drafted responses for all classified emails with ≥50% confidence",
       "Weekly metrics review with finance leadership",
     ],
     metrics: [
@@ -116,12 +116,12 @@ const PHASES = [
     title: "Autonomous Operation",
     subtitle: "High-confidence routine transactions post automatically. Humans monitor exceptions and handle escalations. AI handles the long tail; humans focus on judgment calls.",
     duration: "Month 3+",
-    color: "var(--color-finops-green)",
+    color: "var(--color-od-success)",
     items: [
       "Auto-post transactions: confidence ≥ 95% AND amount < $2,500 AND routine category",
       "Exception queue for: confidence < 85%, amount > $10K, new vendor, unusual category",
       "Automated month-end reconciliation with exception report delivered at WD+1",
-      "Policy email triage: auto-send responses for policy queries with confidence ≥ 80%",
+      "Email triage: auto-send drafted responses for all classified emails with confidence ≥ 80%",
       "Quarterly review of thresholds with Controller and external auditors",
     ],
     metrics: [
@@ -171,20 +171,20 @@ export default function AdoptionGuide() {
     <div className="max-w-4xl mx-auto px-6 py-12 space-y-12">
       {/* Header */}
       <div>
-        <div className="text-xs font-bold uppercase tracking-widest mb-2" style={{ color: "var(--color-finops-blue)" }}>
+        <div className="text-xs font-bold uppercase tracking-widest mb-2" style={{ color: "var(--color-od-blue)" }}>
           Adoption Guide
         </div>
-        <h1 className="text-3xl font-bold mb-3" style={{ color: "var(--color-finops-text)" }}>
+        <h1 className="text-3xl font-bold mb-3" style={{ color: "var(--color-od-text-primary)" }}>
           From Demo to Production
         </h1>
-        <p className="text-lg leading-relaxed" style={{ color: "var(--color-finops-text-secondary)" }}>
+        <p className="text-lg leading-relaxed" style={{ color: "var(--color-od-text-secondary)" }}>
           A 3-phase deployment plan designed for a publicly traded company with SOX compliance requirements. Each phase builds trust and evidence before expanding AI autonomy.
         </p>
       </div>
 
       {/* Guiding principles */}
       <div>
-        <h2 className="text-sm font-bold uppercase tracking-wide mb-4" style={{ color: "var(--color-finops-text-secondary)" }}>
+        <h2 className="text-sm font-bold uppercase tracking-wide mb-4" style={{ color: "var(--color-od-text-secondary)" }}>
           Guiding Principles
         </h2>
         <div className="grid grid-cols-3 gap-4">
@@ -195,12 +195,12 @@ export default function AdoptionGuide() {
           ].map(({ icon: Icon, title, desc }) => (
             <div
               key={title}
-              className="rounded-xl border p-4"
-              style={{ background: "var(--color-finops-card)", borderColor: "var(--color-finops-border)" }}
+              className="rounded-2xl border p-4"
+              style={{ background: "var(--color-od-bg-primary)", borderColor: "var(--color-od-bg-tertiary)" }}
             >
-              <Icon size={20} className="mb-3" style={{ color: "var(--color-finops-blue)" }} />
-              <div className="text-sm font-semibold mb-1" style={{ color: "var(--color-finops-text)" }}>{title}</div>
-              <div className="text-xs leading-relaxed" style={{ color: "var(--color-finops-text-secondary)" }}>{desc}</div>
+              <Icon size={20} className="mb-3" style={{ color: "var(--color-od-blue)" }} />
+              <div className="text-sm font-semibold mb-1" style={{ color: "var(--color-od-text-primary)" }}>{title}</div>
+              <div className="text-xs leading-relaxed" style={{ color: "var(--color-od-text-secondary)" }}>{desc}</div>
             </div>
           ))}
         </div>
@@ -208,7 +208,7 @@ export default function AdoptionGuide() {
 
       {/* Phases */}
       <div>
-        <h2 className="text-sm font-bold uppercase tracking-wide mb-4" style={{ color: "var(--color-finops-text-secondary)" }}>
+        <h2 className="text-sm font-bold uppercase tracking-wide mb-4" style={{ color: "var(--color-od-text-secondary)" }}>
           Deployment Phases
         </h2>
 
@@ -220,15 +220,15 @@ export default function AdoptionGuide() {
                 <div
                   className="h-2 rounded-full"
                   style={{
-                    background: i === 0 ? "var(--color-finops-blue)" : i === 1 ? "var(--color-finops-amber)" : "var(--color-finops-green)",
+                    background: i === 0 ? "var(--color-od-blue)" : i === 1 ? "var(--color-od-amber)" : "var(--color-od-success)",
                   }}
                 />
-                <div className="text-xs mt-1 text-center font-semibold" style={{ color: "var(--color-finops-text-secondary)" }}>
+                <div className="text-xs mt-1 text-center font-semibold" style={{ color: "var(--color-od-text-secondary)" }}>
                   {p.duration}
                 </div>
               </div>
               {i < 2 && (
-                <div className="w-6 h-2" style={{ background: "var(--color-finops-border)" }} />
+                <div className="w-6 h-2" style={{ background: "var(--color-od-bg-tertiary)" }} />
               )}
             </div>
           ))}
@@ -241,7 +241,7 @@ export default function AdoptionGuide() {
 
       {/* Training materials */}
       <div>
-        <h2 className="text-sm font-bold uppercase tracking-wide mb-4" style={{ color: "var(--color-finops-text-secondary)" }}>
+        <h2 className="text-sm font-bold uppercase tracking-wide mb-4" style={{ color: "var(--color-od-text-secondary)" }}>
           Training Materials
         </h2>
         <div className="grid grid-cols-2 gap-4">
@@ -269,7 +269,7 @@ export default function AdoptionGuide() {
               modules: [
                 "Monitoring the audit log and exception queue",
                 "Adjusting confidence thresholds in config",
-                "Policy knowledge base maintenance",
+                "Policy knowledge base maintenance (managed via CMS in production)",
                 "Performance reporting and model version tracking",
               ],
             },
@@ -285,14 +285,14 @@ export default function AdoptionGuide() {
           ].map(({ audience, modules }) => (
             <div
               key={audience}
-              className="rounded-xl border p-4"
-              style={{ background: "var(--color-finops-card)", borderColor: "var(--color-finops-border)" }}
+              className="rounded-2xl border p-4"
+              style={{ background: "var(--color-od-bg-primary)", borderColor: "var(--color-od-bg-tertiary)" }}
             >
-              <div className="text-sm font-bold mb-3" style={{ color: "var(--color-finops-text)" }}>{audience}</div>
+              <div className="text-sm font-bold mb-3" style={{ color: "var(--color-od-text-primary)" }}>{audience}</div>
               <ul className="space-y-1.5">
                 {modules.map((m) => (
-                  <li key={m} className="flex gap-2 text-xs" style={{ color: "var(--color-finops-text-secondary)" }}>
-                    <CheckCircle size={11} className="mt-0.5 flex-shrink-0" style={{ color: "var(--color-finops-green)" }} />
+                  <li key={m} className="flex gap-2 text-xs" style={{ color: "var(--color-od-text-secondary)" }}>
+                    <CheckCircle size={11} className="mt-0.5 flex-shrink-0" style={{ color: "var(--color-od-success)" }} />
                     {m}
                   </li>
                 ))}
@@ -304,18 +304,18 @@ export default function AdoptionGuide() {
 
       {/* Risk register */}
       <div>
-        <h2 className="text-sm font-bold uppercase tracking-wide mb-4" style={{ color: "var(--color-finops-text-secondary)" }}>
+        <h2 className="text-sm font-bold uppercase tracking-wide mb-4" style={{ color: "var(--color-od-text-secondary)" }}>
           Risk Register
         </h2>
         <div
-          className="rounded-xl border overflow-hidden"
-          style={{ background: "var(--color-finops-card)", borderColor: "var(--color-finops-border)" }}
+          className="rounded-2xl border overflow-hidden"
+          style={{ background: "var(--color-od-bg-primary)", borderColor: "var(--color-od-bg-tertiary)" }}
         >
           <table className="w-full text-sm">
             <thead>
-              <tr style={{ background: "var(--color-finops-bg)", borderBottom: "1px solid var(--color-finops-border)" }}>
+              <tr style={{ background: "var(--color-od-bg-secondary)", borderBottom: "1px solid var(--color-od-bg-tertiary)" }}>
                 {["Risk", "Likelihood", "Impact", "Mitigation"].map((h) => (
-                  <th key={h} className="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--color-finops-text-secondary)" }}>
+                  <th key={h} className="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--color-od-text-secondary)" }}>
                     {h}
                   </th>
                 ))}
@@ -323,11 +323,11 @@ export default function AdoptionGuide() {
             </thead>
             <tbody>
               {RISK_REGISTER.map((row, i) => {
-                const lColor = row.likelihood === "High" ? "var(--color-finops-red)" : row.likelihood === "Medium" ? "var(--color-finops-amber)" : "var(--color-finops-green)";
-                const iColor = row.impact === "High" ? "var(--color-finops-red)" : row.impact === "Medium" ? "var(--color-finops-amber)" : "var(--color-finops-green)";
+                const lColor = row.likelihood === "High" ? "var(--color-od-error)" : row.likelihood === "Medium" ? "var(--color-od-amber)" : "var(--color-od-success)";
+                const iColor = row.impact === "High" ? "var(--color-od-error)" : row.impact === "Medium" ? "var(--color-od-amber)" : "var(--color-od-success)";
                 return (
-                  <tr key={i} className="border-b last:border-b-0" style={{ borderColor: "var(--color-finops-border)" }}>
-                    <td className="px-4 py-3 text-xs font-medium" style={{ color: "var(--color-finops-text)" }}>{row.risk}</td>
+                  <tr key={i} className="border-b last:border-b-0" style={{ borderColor: "var(--color-od-bg-tertiary)" }}>
+                    <td className="px-4 py-3 text-xs font-medium" style={{ color: "var(--color-od-text-primary)" }}>{row.risk}</td>
                     <td className="px-4 py-3">
                       <span className="text-xs font-semibold flex items-center gap-1">
                         <AlertTriangle size={10} style={{ color: lColor }} />
@@ -335,7 +335,7 @@ export default function AdoptionGuide() {
                       </span>
                     </td>
                     <td className="px-4 py-3 text-xs font-semibold" style={{ color: iColor }}>{row.impact}</td>
-                    <td className="px-4 py-3 text-xs" style={{ color: "var(--color-finops-text-secondary)" }}>{row.mitigation}</td>
+                    <td className="px-4 py-3 text-xs" style={{ color: "var(--color-od-text-secondary)" }}>{row.mitigation}</td>
                   </tr>
                 );
               })}

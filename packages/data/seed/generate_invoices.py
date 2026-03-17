@@ -13,11 +13,12 @@ SEED = 45
 random.seed(SEED)
 
 VENDORS = [
-    ("ProReno Contractors", ["Kitchen remodel", "Bathroom update", "Flooring install"]),
-    ("QualityFix Inc.", ["HVAC repair", "Roof patch", "Plumbing fix"]),
-    ("SwiftBuild Co.", ["Paint + fixtures", "Deck repair", "Window replacement"]),
-    ("TitleOne Corp.", ["Title search", "Closing services", "Document prep"]),
-    ("City Landscaping", ["Lawn care", "Tree removal", "Fence install"]),
+    ("ServiceMaster Restore", ["Kitchen demolition and remodel", "Water damage restoration", "Mold remediation", "Full interior paint"]),
+    ("Mr. Handyman", ["HVAC system replacement", "Plumbing repair and fixture update", "Electrical panel upgrade", "Drywall repair and patch"]),
+    ("Home Depot Pro", ["Flooring — LVP installation", "Countertop — quartz install", "Cabinet refacing", "Appliance package delivery"]),
+    ("Rebuilding Together", ["Roof repair — shingle replacement", "Foundation inspection and repair", "Siding replacement — vinyl", "Gutter installation"]),
+    ("Pillar To Post Inspections", ["Pre-acquisition home inspection", "Pest and termite inspection", "Radon testing", "Sewer scope inspection"]),
+    ("First American Title", ["Title search and examination", "Closing coordination services", "Document preparation and filing", "Escrow disbursement"]),
 ]
 
 

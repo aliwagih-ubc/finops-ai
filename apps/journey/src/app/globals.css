@@ -1,21 +1,28 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-finops-blue: #0042E6;
-  --color-finops-blue-dark: #0035B8;
-  --color-finops-green: #16A34A;
-  --color-finops-amber: #D97706;
-  --color-finops-red: #DC2626;
-  --color-finops-bg: #F8FAFC;
-  --color-finops-card: #FFFFFF;
-  --color-finops-text: #1E293B;
-  --color-finops-text-secondary: #64748B;
-  --color-finops-border: #E2E8F0;
-  --font-family-sans: 'Inter', system-ui, sans-serif;
+  --color-od-blue: #0042E6;
+  --color-od-blue-hover: #00288B;
+  --color-od-bg-primary: #FFFFFF;
+  --color-od-bg-secondary: #F9F8F8;
+  --color-od-bg-tertiary: #F3F2F0;
+  --color-od-text-primary: #23201D;
+  --color-od-text-secondary: #5E564E;
+  --color-od-text-tertiary: #786E64;
+  --color-od-text-placeholder: #A0968C;
+  --color-od-error: #C13E3E;
+  --color-od-success: #007F5E;
+  --color-od-amber: #D97706;
+  --color-od-tag-blue: #E0E9FF;
+  --color-od-tag-green: #C1FFEF;
+  --color-od-tag-amber: #FFF3D6;
+  --font-family-sans: 'Graphik', 'Inter', system-ui, sans-serif;
 }
 
 body {
   font-family: var(--font-family-sans);
-  color: var(--color-finops-text);
-  background: var(--color-finops-bg);
+  color: var(--color-od-text-primary);
+  background: var(--color-od-bg-secondary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }

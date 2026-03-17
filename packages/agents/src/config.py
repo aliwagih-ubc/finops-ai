@@ -17,4 +17,4 @@ RECON_DATE_WINDOW_DAYS = 3
 FLUX_DOLLAR_THRESHOLD = 10_000
 FLUX_PERCENT_THRESHOLD = 0.05
 
-DB_PATH = os.getenv("DB_PATH", "finops.db")
+DB_PATH = os.getenv("DB_PATH", os.path.join(os.path.dirname(os.path.dirname(__file__)), "finops.db"))

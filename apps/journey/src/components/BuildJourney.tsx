@@ -15,16 +15,16 @@ const CHAPTERS = [
 function WhatIf({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div
-      className="rounded-xl p-5 border-l-4 my-6"
-      style={{ background: "#EFF6FF", borderLeftColor: "var(--color-finops-blue)" }}
+      className="rounded-2xl p-5 border-l-4 my-6"
+      style={{ background: "var(--color-od-tag-blue)", borderLeftColor: "var(--color-od-blue)" }}
     >
       <div className="flex items-center gap-2 mb-2">
-        <Zap size={14} style={{ color: "var(--color-finops-blue)" }} />
-        <span className="text-xs font-bold uppercase tracking-wide" style={{ color: "var(--color-finops-blue)" }}>
+        <Zap size={14} style={{ color: "var(--color-od-blue)" }} />
+        <span className="text-xs font-bold uppercase tracking-wide" style={{ color: "var(--color-od-blue)" }}>
           In Production: {title}
         </span>
       </div>
-      <div className="text-sm leading-relaxed" style={{ color: "#1E40AF" }}>{children}</div>
+      <div className="text-sm leading-relaxed" style={{ color: "var(--color-od-blue)" }}>{children}</div>
     </div>
   );
 }
@@ -32,13 +32,13 @@ function WhatIf({ title, children }: { title: string; children: React.ReactNode 
 function KeyPoint({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
     <div
-      className="rounded-xl border p-4 flex items-start gap-3"
-      style={{ background: "var(--color-finops-card)", borderColor: "var(--color-finops-border)" }}
+      className="rounded-2xl border p-4 flex items-start gap-3"
+      style={{ background: "var(--color-od-bg-primary)", borderColor: "var(--color-od-bg-tertiary)" }}
     >
       <div className="mt-0.5 flex-shrink-0">{icon}</div>
       <div>
-        <div className="text-xs font-semibold" style={{ color: "var(--color-finops-text-secondary)" }}>{label}</div>
-        <div className="text-sm font-medium mt-0.5" style={{ color: "var(--color-finops-text)" }}>{value}</div>
+        <div className="text-xs font-semibold" style={{ color: "var(--color-od-text-secondary)" }}>{label}</div>
+        <div className="text-sm font-medium mt-0.5" style={{ color: "var(--color-od-text-primary)" }}>{value}</div>
       </div>
     </div>
   );
@@ -46,21 +46,21 @@ function KeyPoint({ icon, label, value }: { icon: React.ReactNode; label: string
 
 function CompareTable({ rows }: { rows: Array<{ aspect: string; demo: string; production: string }> }) {
   return (
-    <div className="rounded-xl border overflow-hidden my-6" style={{ borderColor: "var(--color-finops-border)" }}>
+    <div className="rounded-2xl border overflow-hidden my-6" style={{ borderColor: "var(--color-od-bg-tertiary)" }}>
       <table className="w-full text-sm">
         <thead>
-          <tr style={{ background: "var(--color-finops-bg)", borderBottom: "1px solid var(--color-finops-border)" }}>
-            <th className="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--color-finops-text-secondary)" }}>Aspect</th>
-            <th className="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--color-finops-blue)" }}>Demo (This Project)</th>
-            <th className="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--color-finops-green)" }}>Production (Opendoor)</th>
+          <tr style={{ background: "var(--color-od-bg-secondary)", borderBottom: "1px solid var(--color-od-bg-tertiary)" }}>
+            <th className="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--color-od-text-secondary)" }}>Aspect</th>
+            <th className="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--color-od-blue)" }}>Demo (This Project)</th>
+            <th className="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--color-od-success)" }}>Production (Opendoor)</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((r, i) => (
-            <tr key={i} className="border-b last:border-b-0" style={{ borderColor: "var(--color-finops-border)" }}>
-              <td className="px-4 py-3 font-medium text-xs" style={{ color: "var(--color-finops-text-secondary)" }}>{r.aspect}</td>
-              <td className="px-4 py-3 text-xs" style={{ color: "var(--color-finops-text)" }}>{r.demo}</td>
-              <td className="px-4 py-3 text-xs" style={{ color: "var(--color-finops-green)" }}>{r.production}</td>
+            <tr key={i} className="border-b last:border-b-0" style={{ borderColor: "var(--color-od-bg-tertiary)" }}>
+              <td className="px-4 py-3 font-medium text-xs" style={{ color: "var(--color-od-text-secondary)" }}>{r.aspect}</td>
+              <td className="px-4 py-3 text-xs" style={{ color: "var(--color-od-text-primary)" }}>{r.demo}</td>
+              <td className="px-4 py-3 text-xs" style={{ color: "var(--color-od-success)" }}>{r.production}</td>
             </tr>
           ))}
         </tbody>
@@ -129,18 +129,18 @@ function PipelineDiagram({ steps }: { steps: string[] }) {
 function ChapterHeader({ num, title, subtitle }: { num: string; title: string; subtitle: string }) {
   return (
     <div className="mb-8">
-      <div className="text-xs font-bold uppercase tracking-widest mb-1" style={{ color: "var(--color-finops-blue)" }}>
+      <div className="text-xs font-bold uppercase tracking-widest mb-1" style={{ color: "var(--color-od-blue)" }}>
         Chapter {num}
       </div>
-      <h2 className="text-3xl font-bold mb-3" style={{ color: "var(--color-finops-text)" }}>{title}</h2>
-      <p className="text-lg leading-relaxed" style={{ color: "var(--color-finops-text-secondary)" }}>{subtitle}</p>
+      <h2 className="text-3xl font-bold mb-3" style={{ color: "var(--color-od-text-primary)" }}>{title}</h2>
+      <p className="text-lg leading-relaxed" style={{ color: "var(--color-od-text-secondary)" }}>{subtitle}</p>
     </div>
   );
 }
 
 function Ch01Challenge() {
   return (
-    <section id="challenge" className="py-16 border-b" style={{ borderColor: "var(--color-finops-border)" }}>
+    <section id="challenge" className="py-16 border-b" style={{ borderColor: "var(--color-od-bg-tertiary)" }}>
       <ChapterHeader
         num="01"
         title="The Challenge"
@@ -149,19 +149,19 @@ function Ch01Challenge() {
 
       <div className="grid grid-cols-3 gap-4 mb-8">
         {[
-          { stat: "~2,000", label: "Transactions / month", sub: "Home acquisitions, renovations, ops" },
+          { stat: "~800", label: "Transactions / month", sub: "Home acquisitions, renovations, ops" },
           { stat: "3–5 days", label: "Month-end close", sub: "Manual coding & reconciliation" },
           { stat: "SOX §404", label: "Compliance requirement", sub: "Documented controls & audit trail" },
         ].map(({ stat, label, sub }) => (
-          <div key={label} className="rounded-xl border p-5 text-center" style={{ background: "var(--color-finops-card)", borderColor: "var(--color-finops-border)" }}>
-            <div className="text-3xl font-bold mb-1" style={{ color: "var(--color-finops-blue)" }}>{stat}</div>
-            <div className="text-sm font-semibold mb-0.5" style={{ color: "var(--color-finops-text)" }}>{label}</div>
-            <div className="text-xs" style={{ color: "var(--color-finops-text-secondary)" }}>{sub}</div>
+          <div key={label} className="rounded-2xl border p-5 text-center" style={{ background: "var(--color-od-bg-primary)", borderColor: "var(--color-od-bg-tertiary)" }}>
+            <div className="text-3xl font-bold mb-1" style={{ color: "var(--color-od-blue)" }}>{stat}</div>
+            <div className="text-sm font-semibold mb-0.5" style={{ color: "var(--color-od-text-primary)" }}>{label}</div>
+            <div className="text-xs" style={{ color: "var(--color-od-text-secondary)" }}>{sub}</div>
           </div>
         ))}
       </div>
 
-      <h3 className="text-lg font-bold mb-4" style={{ color: "var(--color-finops-text)" }}>Where time was being lost</h3>
+      <h3 className="text-lg font-bold mb-4" style={{ color: "var(--color-od-text-primary)" }}>Where time was being lost</h3>
       <div className="grid grid-cols-2 gap-3 mb-8">
         {[
           { pain: "Manual GL coding", detail: "Accountants spend 30–40% of close week manually assigning account codes to transactions" },
@@ -169,27 +169,27 @@ function Ch01Challenge() {
           { pain: "Policy email volume", detail: "Finance team fields 50+ repetitive policy questions per month — approval thresholds, payment terms, travel rules" },
           { pain: "QoQ variance explanations", detail: "Writing MD&A narratives for material variances takes 1–2 days during each earnings cycle" },
         ].map(({ pain, detail }) => (
-          <div key={pain} className="rounded-xl border p-4 flex gap-3" style={{ background: "var(--color-finops-card)", borderColor: "var(--color-finops-border)" }}>
-            <AlertTriangle size={16} className="flex-shrink-0 mt-0.5" style={{ color: "var(--color-finops-amber)" }} />
+          <div key={pain} className="rounded-2xl border p-4 flex gap-3" style={{ background: "var(--color-od-bg-primary)", borderColor: "var(--color-od-bg-tertiary)" }}>
+            <AlertTriangle size={16} className="flex-shrink-0 mt-0.5" style={{ color: "var(--color-od-amber)" }} />
             <div>
-              <div className="text-sm font-semibold mb-1" style={{ color: "var(--color-finops-text)" }}>{pain}</div>
-              <div className="text-xs leading-relaxed" style={{ color: "var(--color-finops-text-secondary)" }}>{detail}</div>
+              <div className="text-sm font-semibold mb-1" style={{ color: "var(--color-od-text-primary)" }}>{pain}</div>
+              <div className="text-xs leading-relaxed" style={{ color: "var(--color-od-text-secondary)" }}>{detail}</div>
             </div>
           </div>
         ))}
       </div>
 
-      <h3 className="text-lg font-bold mb-4" style={{ color: "var(--color-finops-text)" }}>Design principles</h3>
+      <h3 className="text-lg font-bold mb-4" style={{ color: "var(--color-od-text-primary)" }}>Design principles</h3>
       <div className="grid grid-cols-3 gap-3">
         {[
           { title: "Human-in-the-loop", desc: "AI drafts, humans approve. Every action is logged with confidence score and timestamp." },
           { title: "SOX-ready audit trail", desc: "Immutable log of every AI decision, approval, and override. Ready for external auditors." },
           { title: "Configurable thresholds", desc: "Materiality, confidence, and escalation thresholds are defined in config — not hardcoded." },
         ].map(({ title, desc }) => (
-          <div key={title} className="rounded-xl border p-4" style={{ background: "var(--color-finops-card)", borderColor: "var(--color-finops-border)" }}>
-            <CheckCircle size={16} className="mb-2" style={{ color: "var(--color-finops-green)" }} />
-            <div className="text-sm font-semibold mb-1" style={{ color: "var(--color-finops-text)" }}>{title}</div>
-            <div className="text-xs leading-relaxed" style={{ color: "var(--color-finops-text-secondary)" }}>{desc}</div>
+          <div key={title} className="rounded-2xl border p-4" style={{ background: "var(--color-od-bg-primary)", borderColor: "var(--color-od-bg-tertiary)" }}>
+            <CheckCircle size={16} className="mb-2" style={{ color: "var(--color-od-success)" }} />
+            <div className="text-sm font-semibold mb-1" style={{ color: "var(--color-od-text-primary)" }}>{title}</div>
+            <div className="text-xs leading-relaxed" style={{ color: "var(--color-od-text-secondary)" }}>{desc}</div>
           </div>
         ))}
       </div>
@@ -199,7 +199,7 @@ function Ch01Challenge() {
 
 function Ch02Journal() {
   return (
-    <section id="journal" className="py-16 border-b" style={{ borderColor: "var(--color-finops-border)" }}>
+    <section id="journal" className="py-16 border-b" style={{ borderColor: "var(--color-od-bg-tertiary)" }}>
       <ChapterHeader
         num="02"
         title="Journal Entry Agent"
@@ -210,7 +210,7 @@ function Ch02Journal() {
 
       <div className="grid grid-cols-2 gap-4 mb-8">
         <div>
-          <h3 className="text-sm font-bold mb-3" style={{ color: "var(--color-finops-text)" }}>How it works</h3>
+          <h3 className="text-sm font-bold mb-3" style={{ color: "var(--color-od-text-primary)" }}>How it works</h3>
           <ol className="space-y-3">
             {[
               "Transaction arrives with vendor, amount, category, and description",
@@ -219,8 +219,8 @@ function Ch02Journal() {
               "If confidence < 85% OR amount > $10,000 → flagged for human review",
               "Every classification is written to the audit log with timestamp",
             ].map((step, i) => (
-              <li key={i} className="flex gap-3 text-sm" style={{ color: "var(--color-finops-text-secondary)" }}>
-                <span className="flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold text-white" style={{ background: "var(--color-finops-blue)" }}>
+              <li key={i} className="flex gap-3 text-sm" style={{ color: "var(--color-od-text-secondary)" }}>
+                <span className="flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold text-white" style={{ background: "var(--color-od-blue)" }}>
                   {i + 1}
                 </span>
                 {step}
@@ -229,7 +229,7 @@ function Ch02Journal() {
           </ol>
         </div>
         <div>
-          <h3 className="text-sm font-bold mb-3" style={{ color: "var(--color-finops-text)" }}>SOX controls</h3>
+          <h3 className="text-sm font-bold mb-3" style={{ color: "var(--color-od-text-primary)" }}>SOX controls</h3>
           <div className="space-y-2">
             {[
               { label: "Confidence threshold", value: "85% — below this, human review required" },
@@ -238,8 +238,8 @@ function Ch02Journal() {
               { label: "Audit trail", value: "Every classification logged with model, confidence, input/output" },
             ].map(({ label, value }) => (
               <div key={label} className="flex gap-2 text-xs">
-                <span className="font-semibold flex-shrink-0" style={{ color: "var(--color-finops-text)" }}>{label}:</span>
-                <span style={{ color: "var(--color-finops-text-secondary)" }}>{value}</span>
+                <span className="font-semibold flex-shrink-0" style={{ color: "var(--color-od-text-primary)" }}>{label}:</span>
+                <span style={{ color: "var(--color-od-text-secondary)" }}>{value}</span>
               </div>
             ))}
           </div>
@@ -251,10 +251,10 @@ function Ch02Journal() {
       </WhatIf>
 
       <CompareTable rows={[
-        { aspect: "Chart of Accounts", demo: "57 accounts from 10-K (SQLite)", production: "Live NetSuite COA via REST API, full segment hierarchy" },
+        { aspect: "Chart of Accounts", demo: "57 accounts from 10-K (SQLite)", production: "Live NetSuite COA via REST API or MCP, full segment hierarchy" },
         { aspect: "AI Model", demo: "Claude Haiku 4.5 (fast, cost-efficient)", production: "Same — Haiku 4.5 at ~$0.002/1K tokens" },
         { aspect: "Review workflow", demo: "Approve button in dashboard", production: "NetSuite journal entry approval workflow" },
-        { aspect: "Data volume", demo: "1,597 synthetic transactions", production: "~24,000 transactions/year across subsidiaries" },
+        { aspect: "Data volume", demo: "~800 synthetic transactions modelled from NetSuite export", production: "~24,000 transactions/year across subsidiaries" },
       ]} />
     </section>
   );
@@ -262,7 +262,7 @@ function Ch02Journal() {
 
 function Ch03Recon() {
   return (
-    <section id="recon" className="py-16 border-b" style={{ borderColor: "var(--color-finops-border)" }}>
+    <section id="recon" className="py-16 border-b" style={{ borderColor: "var(--color-od-bg-tertiary)" }}>
       <ChapterHeader
         num="03"
         title="Reconciliation & Matching"
@@ -273,34 +273,34 @@ function Ch03Recon() {
 
       <div className="grid grid-cols-2 gap-6 mb-8">
         <div>
-          <h3 className="text-sm font-bold mb-3" style={{ color: "var(--color-finops-text)" }}>3-Pass Reconciliation</h3>
+          <h3 className="text-sm font-bold mb-3" style={{ color: "var(--color-od-text-primary)" }}>3-Pass Reconciliation</h3>
           <div className="space-y-3">
             {[
-              { pass: "Pass 1: Exact", desc: "Amount matches within $0.01 AND date within 1 day", color: "var(--color-finops-green)" },
-              { pass: "Pass 2: Fuzzy", desc: "Weighted score: 70% amount similarity + 30% date proximity. Threshold: 0.8", color: "var(--color-finops-amber)" },
-              { pass: "Pass 3: Unmatched", desc: "Remaining entries flagged as bank-only or GL-only exceptions", color: "var(--color-finops-red)" },
+              { pass: "Pass 1: Exact", desc: "Amount matches within $0.01 AND date within 1 day", color: "var(--color-od-success)" },
+              { pass: "Pass 2: Fuzzy", desc: "Weighted score: 70% amount similarity + 30% date proximity. Threshold: 0.8", color: "var(--color-od-amber)" },
+              { pass: "Pass 3: Unmatched", desc: "Remaining entries flagged as bank-only or GL-only exceptions", color: "var(--color-od-error)" },
             ].map(({ pass, desc, color }) => (
-              <div key={pass} className="flex gap-3 p-3 rounded-lg border" style={{ background: "var(--color-finops-bg)", borderColor: "var(--color-finops-border)" }}>
+              <div key={pass} className="flex gap-3 p-3 rounded-lg border" style={{ background: "var(--color-od-bg-secondary)", borderColor: "var(--color-od-bg-tertiary)" }}>
                 <ArrowRight size={14} className="mt-0.5 flex-shrink-0" style={{ color }} />
                 <div>
                   <div className="text-xs font-bold" style={{ color }}>{pass}</div>
-                  <div className="text-xs mt-0.5" style={{ color: "var(--color-finops-text-secondary)" }}>{desc}</div>
+                  <div className="text-xs mt-0.5" style={{ color: "var(--color-od-text-secondary)" }}>{desc}</div>
                 </div>
               </div>
             ))}
           </div>
         </div>
         <div>
-          <h3 className="text-sm font-bold mb-3" style={{ color: "var(--color-finops-text)" }}>Invoice Three-Way Match</h3>
-          <div className="space-y-2 text-xs" style={{ color: "var(--color-finops-text-secondary)" }}>
+          <h3 className="text-sm font-bold mb-3" style={{ color: "var(--color-od-text-primary)" }}>Invoice Three-Way Match</h3>
+          <div className="space-y-2 text-xs" style={{ color: "var(--color-od-text-secondary)" }}>
             <p>Match invoice against PO and receipt in two passes:</p>
             <ol className="space-y-1.5 pl-3">
-              <li><strong style={{ color: "var(--color-finops-text)" }}>PO# exact:</strong> Invoice PO number matches a known open PO</li>
-              <li><strong style={{ color: "var(--color-finops-text)" }}>Vendor+Amount fuzzy:</strong> Same vendor within ±$50 or ±0.5%</li>
-              <li><strong style={{ color: "var(--color-finops-text)" }}>Exceptions:</strong> Missing PO, amount mismatch, duplicate invoice</li>
+              <li><strong style={{ color: "var(--color-od-text-primary)" }}>PO# exact:</strong> Invoice PO number matches a known open PO</li>
+              <li><strong style={{ color: "var(--color-od-text-primary)" }}>Vendor+Amount fuzzy:</strong> Same vendor within ±$50 or ±0.5%</li>
+              <li><strong style={{ color: "var(--color-od-text-primary)" }}>Exceptions:</strong> Missing PO, amount mismatch, duplicate invoice</li>
             </ol>
-            <div className="mt-3 p-3 rounded-lg border" style={{ background: "var(--color-finops-bg)", borderColor: "var(--color-finops-border)" }}>
-              <div className="font-semibold mb-1" style={{ color: "var(--color-finops-text)" }}>Synthetic discrepancies (SEED=45)</div>
+            <div className="mt-3 p-3 rounded-lg border" style={{ background: "var(--color-od-bg-secondary)", borderColor: "var(--color-od-bg-tertiary)" }}>
+              <div className="font-semibold mb-1" style={{ color: "var(--color-od-text-primary)" }}>Synthetic discrepancies (SEED=45)</div>
               <div>Amount mismatch: 3% · Missing PO: 2% · Duplicate: 3%</div>
             </div>
           </div>
@@ -312,9 +312,9 @@ function Ch03Recon() {
       </WhatIf>
 
       <CompareTable rows={[
-        { aspect: "Invoice input", demo: "Structured fields from SQLite", production: "PDF extraction via Gemini Vision API" },
+        { aspect: "Invoice input", demo: "Structured fields from SQLite, styled as Deel payment records", production: "PDF extraction via Gemini Vision API" },
         { aspect: "Fuzzy matching", demo: "Amount + date weighted score", production: "Gemini Embeddings 2 cosine similarity on line items" },
-        { aspect: "Data source", demo: "329 synthetic bank+GL entries", production: "Plaid/bank feed + NetSuite GL export" },
+        { aspect: "Data source", demo: "~330 bank (Ramp-style) + GL (NetSuite-style) entries", production: "Ramp API (banking/cards) + NetSuite GL export" },
         { aspect: "Exception workflow", demo: "Dashboard review panel", production: "Jira ticket auto-created for exceptions" },
       ]} />
     </section>
@@ -323,14 +323,14 @@ function Ch03Recon() {
 
 function Ch04Flux() {
   return (
-    <section id="flux" className="py-16 border-b" style={{ borderColor: "var(--color-finops-border)" }}>
+    <section id="flux" className="py-16 border-b" style={{ borderColor: "var(--color-od-bg-tertiary)" }}>
       <ChapterHeader
         num="04"
         title="Flux Analysis"
-        subtitle="Quarter-over-quarter variance analysis across 21 financial statement line items. Material variances trigger Claude Sonnet 4.6 to generate MD&A-ready narratives explaining the business driver."
+        subtitle="Quarter-over-quarter variance analysis across 21 financial statement line items sourced from Opendoor's SEC filings. Material variances trigger Claude Sonnet 4.6 to generate MD&A-ready narratives."
       />
 
-      <PipelineDiagram steps={["Q2 Actuals", "Q3 Actuals", "Compute Δ", "Flag Material", "Generate MD&A"]} />
+      <PipelineDiagram steps={["Prior Period", "Current Period", "Compute Δ", "Flag Material", "Generate MD&A"]} />
 
       <div className="grid grid-cols-3 gap-4 mb-8">
         {[
@@ -338,16 +338,16 @@ function Ch04Flux() {
           { label: "Percent threshold", value: "5%", desc: "AND this percentage change" },
           { label: "Narrative model", value: "Sonnet 4.6", desc: "MD&A quality language generation" },
         ].map(({ label, value, desc }) => (
-          <div key={label} className="rounded-xl border p-4 text-center" style={{ background: "var(--color-finops-card)", borderColor: "var(--color-finops-border)" }}>
-            <div className="text-2xl font-bold" style={{ color: "var(--color-finops-blue)" }}>{value}</div>
-            <div className="text-xs font-semibold mt-1" style={{ color: "var(--color-finops-text)" }}>{label}</div>
-            <div className="text-xs mt-0.5" style={{ color: "var(--color-finops-text-secondary)" }}>{desc}</div>
+          <div key={label} className="rounded-2xl border p-4 text-center" style={{ background: "var(--color-od-bg-primary)", borderColor: "var(--color-od-bg-tertiary)" }}>
+            <div className="text-2xl font-bold" style={{ color: "var(--color-od-blue)" }}>{value}</div>
+            <div className="text-xs font-semibold mt-1" style={{ color: "var(--color-od-text-primary)" }}>{label}</div>
+            <div className="text-xs mt-0.5" style={{ color: "var(--color-od-text-secondary)" }}>{desc}</div>
           </div>
         ))}
       </div>
 
-      <div className="rounded-xl border p-5 mb-6" style={{ background: "var(--color-finops-card)", borderColor: "var(--color-finops-border)" }}>
-        <h3 className="text-sm font-bold mb-3" style={{ color: "var(--color-finops-text)" }}>Synthetic material variances (from Opendoor 10-K patterns)</h3>
+      <div className="rounded-2xl border p-5 mb-6" style={{ background: "var(--color-od-bg-primary)", borderColor: "var(--color-od-bg-tertiary)" }}>
+        <h3 className="text-sm font-bold mb-3" style={{ color: "var(--color-od-text-primary)" }}>Synthetic material variances (from Opendoor 10-K patterns)</h3>
         <div className="grid grid-cols-2 gap-3">
           {[
             { line: "Revenue", change: "-15%", driver: "Reduced transaction volume, market slowdown" },
@@ -355,16 +355,16 @@ function Ch04Flux() {
             { line: "Cloud infrastructure", change: "+35%", driver: "AI/ML workload scale-up" },
             { line: "Inventory valuation adj.", change: "+50%", driver: "Market value write-down on held homes" },
           ].map(({ line, change, driver }) => (
-            <div key={line} className="flex gap-3 text-xs p-3 rounded-lg" style={{ background: "var(--color-finops-bg)" }}>
+            <div key={line} className="flex gap-3 text-xs p-3 rounded-lg" style={{ background: "var(--color-od-bg-secondary)" }}>
               <span
                 className="font-bold flex-shrink-0"
-                style={{ color: change.startsWith("+") ? "var(--color-finops-red)" : "var(--color-finops-green)" }}
+                style={{ color: change.startsWith("+") ? "var(--color-od-error)" : "var(--color-od-success)" }}
               >
                 {change}
               </span>
               <div>
-                <div className="font-semibold" style={{ color: "var(--color-finops-text)" }}>{line}</div>
-                <div style={{ color: "var(--color-finops-text-secondary)" }}>{driver}</div>
+                <div className="font-semibold" style={{ color: "var(--color-od-text-primary)" }}>{line}</div>
+                <div style={{ color: "var(--color-od-text-secondary)" }}>{driver}</div>
               </div>
             </div>
           ))}
@@ -376,7 +376,7 @@ function Ch04Flux() {
       </WhatIf>
 
       <CompareTable rows={[
-        { aspect: "Data source", demo: "42 rows in SQLite financial_statements", production: "Snowflake dbt-transformed financial mart" },
+        { aspect: "Data source", demo: "84 rows across 4 quarters (Q1-Q4 2025) from SEC filings", production: "Snowflake dbt-transformed financial mart" },
         { aspect: "Narrative generation", demo: "Sonnet 4.6 on-demand per material item", production: "Batch job night before earnings call" },
         { aspect: "Output format", demo: "JSON API + dashboard display", production: "Auto-appended to 10-Q MD&A template" },
         { aspect: "Thresholds", demo: "Configurable in config.py", production: "Set by Controller in YAML per entity" },
@@ -387,18 +387,18 @@ function Ch04Flux() {
 
 function Ch05Policy() {
   return (
-    <section id="policy" className="py-16 border-b" style={{ borderColor: "var(--color-finops-border)" }}>
+    <section id="policy" className="py-16 border-b" style={{ borderColor: "var(--color-od-bg-tertiary)" }}>
       <ChapterHeader
         num="05"
         title="Policy Agent"
-        subtitle="A two-part agent: real-time policy Q&A with SSE streaming, and inbound email triage that classifies emails and auto-drafts responses for policy questions with ≥70% confidence."
+        subtitle="A two-part agent: real-time policy Q&A with SSE streaming, and inbound email triage that classifies emails and auto-drafts responses for all classified emails with ≥50% confidence."
       />
 
       <PipelineDiagram steps={["Policy Docs", "Chunk + Search", "Claude Haiku", "SSE Stream", "Audit Log"]} />
 
       <div className="grid grid-cols-2 gap-6 mb-8">
         <div>
-          <h3 className="text-sm font-bold mb-3" style={{ color: "var(--color-finops-text)" }}>Knowledge Base</h3>
+          <h3 className="text-sm font-bold mb-3" style={{ color: "var(--color-od-text-primary)" }}>Knowledge Base</h3>
           <div className="space-y-2">
             {[
               { doc: "FIN-001 Expense Policy", desc: "$500/$5K/$25K/$100K approval thresholds" },
@@ -407,33 +407,33 @@ function Ch05Policy() {
               { doc: "FIN-004 Vendor Management", desc: "W-9, insurance, conflict of interest" },
               { doc: "FIN-005 Close Procedures", desc: "Month-end timeline, SOX key controls" },
             ].map(({ doc, desc }) => (
-              <div key={doc} className="flex gap-2 text-xs p-2 rounded-lg" style={{ background: "var(--color-finops-bg)" }}>
-                <ExternalLink size={11} className="mt-0.5 flex-shrink-0" style={{ color: "var(--color-finops-blue)" }} />
+              <div key={doc} className="flex gap-2 text-xs p-2 rounded-lg" style={{ background: "var(--color-od-bg-secondary)" }}>
+                <ExternalLink size={11} className="mt-0.5 flex-shrink-0" style={{ color: "var(--color-od-blue)" }} />
                 <div>
-                  <div className="font-semibold" style={{ color: "var(--color-finops-text)" }}>{doc}</div>
-                  <div style={{ color: "var(--color-finops-text-secondary)" }}>{desc}</div>
+                  <div className="font-semibold" style={{ color: "var(--color-od-text-primary)" }}>{doc}</div>
+                  <div style={{ color: "var(--color-od-text-secondary)" }}>{desc}</div>
                 </div>
               </div>
             ))}
           </div>
         </div>
         <div>
-          <h3 className="text-sm font-bold mb-3" style={{ color: "var(--color-finops-text)" }}>Email Triage Logic</h3>
+          <h3 className="text-sm font-bold mb-3" style={{ color: "var(--color-od-text-primary)" }}>Email Triage Logic</h3>
           <div className="space-y-3">
             {[
-              { category: "policy", action: "Auto-draft response using policy Q&A agent", color: "var(--color-finops-blue)" },
-              { category: "vendor", action: "Route to AP inbox — no auto-draft (needs system lookup)", color: "var(--color-finops-amber)" },
-              { category: "escalation", action: "Alert finance manager immediately", color: "var(--color-finops-red)" },
-              { category: "other", action: "Tag and queue for human review", color: "var(--color-finops-text-secondary)" },
+              { category: "policy", action: "Auto-draft response using policy Q&A agent", color: "var(--color-od-blue)" },
+              { category: "vendor", action: "Route to AP inbox — no auto-draft (needs system lookup)", color: "var(--color-od-amber)" },
+              { category: "escalation", action: "Alert finance manager immediately", color: "var(--color-od-error)" },
+              { category: "other", action: "Tag and queue for human review", color: "var(--color-od-text-secondary)" },
             ].map(({ category, action, color }) => (
               <div key={category} className="flex gap-3 text-xs">
                 <span className="capitalize font-bold flex-shrink-0 w-20" style={{ color }}>{category}</span>
-                <span style={{ color: "var(--color-finops-text-secondary)" }}>{action}</span>
+                <span style={{ color: "var(--color-od-text-secondary)" }}>{action}</span>
               </div>
             ))}
           </div>
-          <div className="mt-4 p-3 rounded-lg border text-xs" style={{ background: "var(--color-finops-bg)", borderColor: "var(--color-finops-border)", color: "var(--color-finops-text-secondary)" }}>
-            <strong style={{ color: "var(--color-finops-text)" }}>SSE Streaming:</strong> Policy chat uses <code>client.messages.stream()</code> for real-time token streaming — the same pattern that makes ChatGPT feel responsive. Users see the answer form progressively, not all-at-once.
+          <div className="mt-4 p-3 rounded-lg border text-xs" style={{ background: "var(--color-od-bg-secondary)", borderColor: "var(--color-od-bg-tertiary)", color: "var(--color-od-text-secondary)" }}>
+            <strong style={{ color: "var(--color-od-text-primary)" }}>SSE Streaming:</strong> Policy chat uses <code>client.messages.stream()</code> for real-time token streaming — the same pattern that makes ChatGPT feel responsive. Users see the answer form progressively, not all-at-once.
           </div>
         </div>
       </div>
@@ -443,10 +443,10 @@ function Ch05Policy() {
       </WhatIf>
 
       <CompareTable rows={[
-        { aspect: "Knowledge search", demo: "TF-IDF keyword matching", production: "Gemini Embeddings 2 cosine similarity" },
+        { aspect: "Knowledge search", demo: "Keyword matching (TF-IDF style)", production: "Gemini Embeddings 2 cosine similarity" },
         { aspect: "Email source", demo: "Text input in dashboard", production: "Microsoft Graph API (Outlook inbox)" },
         { aspect: "Draft delivery", demo: "Displayed in UI panel", production: "Created as Outlook draft, ready to send" },
-        { aspect: "Policy updates", demo: "Markdown files, manual re-chunk", production: "SharePoint document library, auto-indexed on change" },
+        { aspect: "Policy updates", demo: "Markdown files, manual re-chunk", production: "CMS (Confluence/SharePoint), auto-indexed on change" },
       ]} />
     </section>
   );
@@ -462,20 +462,20 @@ function Ch06Vision() {
       />
 
       <div className="mb-8">
-        <h3 className="text-sm font-bold mb-4" style={{ color: "var(--color-finops-text)" }}>Full production architecture</h3>
-        <div className="rounded-xl border p-5" style={{ background: "var(--color-finops-card)", borderColor: "var(--color-finops-border)" }}>
+        <h3 className="text-sm font-bold mb-4" style={{ color: "var(--color-od-text-primary)" }}>Full production architecture</h3>
+        <div className="rounded-2xl border p-5" style={{ background: "var(--color-od-bg-primary)", borderColor: "var(--color-od-bg-tertiary)" }}>
           <div className="grid grid-cols-4 gap-4">
             {[
-              { layer: "Data Layer", items: ["Snowflake (financial data)", "NetSuite GL", "Plaid (bank feeds)", "SharePoint (policy docs)"] },
+              { layer: "Data Layer", items: ["Snowflake (financial data)", "NetSuite GL", "Ramp (banking/cards)", "Deel (contractor invoices)", "SharePoint (policy docs)"] },
               { layer: "AI Agents", items: ["Journal Entry (Haiku)", "Reconciliation (Haiku)", "Flux Analysis (Sonnet)", "Policy Chat (Haiku)"] },
               { layer: "Orchestration", items: ["FastAPI gateway", "Audit log (PostgreSQL)", "Human review queue", "Notification webhooks"] },
               { layer: "Integrations", items: ["Outlook (email triage)", "Slack (alerts)", "Jira (exception tickets)", "Tableau (reporting)"] },
             ].map(({ layer, items }) => (
               <div key={layer}>
-                <div className="text-xs font-bold mb-2 uppercase tracking-wide" style={{ color: "var(--color-finops-blue)" }}>{layer}</div>
+                <div className="text-xs font-bold mb-2 uppercase tracking-wide" style={{ color: "var(--color-od-blue)" }}>{layer}</div>
                 <ul className="space-y-1">
                   {items.map((item) => (
-                    <li key={item} className="text-xs p-1.5 rounded" style={{ background: "var(--color-finops-bg)", color: "var(--color-finops-text-secondary)" }}>
+                    <li key={item} className="text-xs p-1.5 rounded" style={{ background: "var(--color-od-bg-secondary)", color: "var(--color-od-text-secondary)" }}>
                       {item}
                     </li>
                   ))}
@@ -487,7 +487,7 @@ function Ch06Vision() {
       </div>
 
       <div className="mb-8">
-        <h3 className="text-sm font-bold mb-4" style={{ color: "var(--color-finops-text)" }}>Projected impact</h3>
+        <h3 className="text-sm font-bold mb-4" style={{ color: "var(--color-od-text-primary)" }}>Projected impact</h3>
         <div className="grid grid-cols-4 gap-3">
           {[
             { metric: "80%", label: "Reduction in manual GL coding time" },
@@ -495,9 +495,9 @@ function Ch06Vision() {
             { metric: "2 days → 2 hrs", label: "MD&A narrative preparation" },
             { metric: "0 hours", label: "Spent answering policy email FAQs" },
           ].map(({ metric, label }) => (
-            <div key={label} className="rounded-xl border p-4 text-center" style={{ background: "var(--color-finops-card)", borderColor: "var(--color-finops-border)" }}>
-              <div className="text-xl font-bold" style={{ color: "var(--color-finops-green)" }}>{metric}</div>
-              <div className="text-xs mt-1" style={{ color: "var(--color-finops-text-secondary)" }}>{label}</div>
+            <div key={label} className="rounded-2xl border p-4 text-center" style={{ background: "var(--color-od-bg-primary)", borderColor: "var(--color-od-bg-tertiary)" }}>
+              <div className="text-xl font-bold" style={{ color: "var(--color-od-success)" }}>{metric}</div>
+              <div className="text-xs mt-1" style={{ color: "var(--color-od-text-secondary)" }}>{label}</div>
             </div>
           ))}
         </div>
@@ -544,7 +544,7 @@ export default function BuildJourney() {
       {/* Sticky chapter nav */}
       <aside className="w-48 flex-shrink-0 hidden lg:block">
         <div className="sticky top-14 p-4 space-y-1">
-          <div className="text-xs font-bold uppercase tracking-widest mb-3 px-2" style={{ color: "var(--color-finops-text-secondary)" }}>
+          <div className="text-xs font-bold uppercase tracking-widest mb-3 px-2" style={{ color: "var(--color-od-text-secondary)" }}>
             Chapters
           </div>
           {CHAPTERS.map((ch) => (
@@ -554,8 +554,8 @@ export default function BuildJourney() {
               className="w-full text-left px-3 py-2 rounded-lg text-xs transition-colors"
               style={
                 activeChapter === ch.id
-                  ? { background: "#EFF6FF", color: "var(--color-finops-blue)", fontWeight: "600" }
-                  : { color: "var(--color-finops-text-secondary)" }
+                  ? { background: "var(--color-od-tag-blue)", color: "var(--color-od-blue)", fontWeight: "600" }
+                  : { color: "var(--color-od-text-secondary)" }
               }
             >
               <span className="font-mono mr-1.5 opacity-50">{ch.num}</span>

@@ -23,31 +23,31 @@ const AGENT_LABELS: Record<string, string> = {
 };
 
 const ACTION_COLORS: Record<string, string> = {
-  classify: "var(--color-finops-blue)",
-  run_bank_gl: "var(--color-finops-green)",
-  match_invoice: "var(--color-finops-green)",
-  analyze: "var(--color-finops-amber)",
-  chat: "var(--color-finops-blue)",
-  triage: "var(--color-finops-blue)",
+  classify: "var(--color-od-blue)",
+  run_bank_gl: "var(--color-od-success)",
+  match_invoice: "var(--color-od-success)",
+  analyze: "var(--color-od-amber)",
+  chat: "var(--color-od-blue)",
+  triage: "var(--color-od-blue)",
 };
 
 function ReviewBadge({ status }: { status: string }) {
   if (status === "approved") {
     return (
-      <span className="flex items-center gap-1 text-xs" style={{ color: "var(--color-finops-green)" }}>
+      <span className="flex items-center gap-1 text-xs" style={{ color: "var(--color-od-success)" }}>
         <CheckCircle size={11} /> Approved
       </span>
     );
   }
   if (status === "flagged") {
     return (
-      <span className="flex items-center gap-1 text-xs" style={{ color: "var(--color-finops-red)" }}>
+      <span className="flex items-center gap-1 text-xs" style={{ color: "var(--color-od-error)" }}>
         <AlertTriangle size={11} /> Flagged
       </span>
     );
   }
   return (
-    <span className="flex items-center gap-1 text-xs" style={{ color: "var(--color-finops-text-secondary)" }}>
+    <span className="flex items-center gap-1 text-xs" style={{ color: "var(--color-od-text-secondary)" }}>
       <Clock size={11} /> Pending
     </span>
   );
@@ -95,18 +95,18 @@ export default function AuditPage() {
       {/* Stats */}
       <div className="grid grid-cols-4 gap-3">
         {[
-          { label: "Total Actions", value: entries.length, color: "var(--color-finops-text)" },
-          { label: "Pending Review", value: pending, color: pending > 0 ? "var(--color-finops-amber)" : "var(--color-finops-green)" },
-          { label: "Approved", value: entries.filter((e) => e.review_status === "approved").length, color: "var(--color-finops-green)" },
-          { label: "Flagged", value: entries.filter((e) => e.review_status === "flagged").length, color: "var(--color-finops-red)" },
+          { label: "Total Actions", value: entries.length, color: "var(--color-od-text-primary)" },
+          { label: "Pending Review", value: pending, color: pending > 0 ? "var(--color-od-amber)" : "var(--color-od-success)" },
+          { label: "Approved", value: entries.filter((e) => e.review_status === "approved").length, color: "var(--color-od-success)" },
+          { label: "Flagged", value: entries.filter((e) => e.review_status === "flagged").length, color: "var(--color-od-error)" },
         ].map(({ label, value, color }) => (
           <div
             key={label}
-            className="rounded-xl border p-4"
-            style={{ background: "var(--color-finops-card)", borderColor: "var(--color-finops-border)" }}
+            className="rounded-2xl border p-4"
+            style={{ background: "var(--color-od-bg-primary)", borderColor: "var(--color-od-bg-tertiary)" }}
           >
             <div className="text-2xl font-bold" style={{ color }}>{value}</div>
-            <div className="text-xs mt-0.5" style={{ color: "var(--color-finops-text-secondary)" }}>{label}</div>
+            <div className="text-xs mt-0.5" style={{ color: "var(--color-od-text-secondary)" }}>{label}</div>
           </div>
         ))}
       </div>
@@ -121,8 +121,8 @@ export default function AuditPage() {
               className="px-3 py-1 rounded-full text-xs font-semibold capitalize transition-colors"
               style={
                 filterAgent === a
-                  ? { background: "var(--color-finops-blue)", color: "#fff" }
-                  : { background: "var(--color-finops-card)", color: "var(--color-finops-text-secondary)", border: "1px solid var(--color-finops-border)" }
+                  ? { background: "var(--color-od-blue)", color: "#fff" }
+                  : { background: "var(--color-od-bg-primary)", color: "var(--color-od-text-secondary)", border: "1px solid var(--color-od-bg-tertiary)" }
               }
             >
               {a === "all" ? "All Agents" : AGENT_LABELS[a] ?? a}
@@ -132,8 +132,8 @@ export default function AuditPage() {
         <button
           onClick={load}
           disabled={loading}
-          className="ml-auto flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg border disabled:opacity-40 hover:bg-slate-50 transition-colors"
-          style={{ borderColor: "var(--color-finops-border)", color: "var(--color-finops-text-secondary)" }}
+          className="ml-auto flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg border disabled:opacity-40 hover:bg-[#F9F8F8] transition-colors"
+          style={{ borderColor: "var(--color-od-bg-tertiary)", color: "var(--color-od-text-secondary)" }}
         >
           <RefreshCw size={12} className={loading ? "animate-spin" : ""} />
           Refresh
@@ -142,23 +142,23 @@ export default function AuditPage() {
 
       {/* Table */}
       <div
-        className="rounded-xl border overflow-hidden"
-        style={{ background: "var(--color-finops-card)", borderColor: "var(--color-finops-border)" }}
+        className="rounded-2xl border overflow-hidden"
+        style={{ background: "var(--color-od-bg-primary)", borderColor: "var(--color-od-bg-tertiary)" }}
       >
         {loading ? (
-          <div className="p-8 text-center text-sm" style={{ color: "var(--color-finops-text-secondary)" }}>
+          <div className="p-8 text-center text-sm" style={{ color: "var(--color-od-text-secondary)" }}>
             Loading audit log…
           </div>
         ) : filtered.length === 0 ? (
-          <div className="p-8 text-center text-sm" style={{ color: "var(--color-finops-text-secondary)" }}>
+          <div className="p-8 text-center text-sm" style={{ color: "var(--color-od-text-secondary)" }}>
             No entries yet — run the agents to generate actions
           </div>
         ) : (
           <table className="w-full text-sm">
             <thead>
-              <tr style={{ borderBottom: "1px solid var(--color-finops-border)" }}>
+              <tr style={{ borderBottom: "1px solid var(--color-od-bg-tertiary)" }}>
                 {["Timestamp", "Agent", "Action", "Input", "Output", "Confidence", "Review", ""].map((h) => (
-                  <th key={h} className="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--color-finops-text-secondary)" }}>
+                  <th key={h} className="text-left px-4 py-3 text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--color-od-text-secondary)" }}>
                     {h}
                   </th>
                 ))}
@@ -169,39 +169,39 @@ export default function AuditPage() {
                 <tr
                   key={entry.id}
                   className="border-b last:border-b-0"
-                  style={{ borderColor: "var(--color-finops-border)" }}
+                  style={{ borderColor: "var(--color-od-bg-tertiary)" }}
                 >
-                  <td className="px-4 py-3 font-mono text-xs" style={{ color: "var(--color-finops-text-secondary)" }}>
+                  <td className="px-4 py-3 font-mono text-xs" style={{ color: "var(--color-od-text-secondary)" }}>
                     {new Date(entry.timestamp).toLocaleString("en-US", {
                       month: "short", day: "2-digit", hour: "2-digit", minute: "2-digit"
                     })}
                   </td>
-                  <td className="px-4 py-3 text-xs" style={{ color: "var(--color-finops-text)" }}>
+                  <td className="px-4 py-3 text-xs" style={{ color: "var(--color-od-text-primary)" }}>
                     {AGENT_LABELS[entry.agent] ?? entry.agent}
                   </td>
                   <td className="px-4 py-3">
                     <span
                       className="text-xs font-semibold"
-                      style={{ color: ACTION_COLORS[entry.action] ?? "var(--color-finops-text-secondary)" }}
+                      style={{ color: ACTION_COLORS[entry.action] ?? "var(--color-od-text-secondary)" }}
                     >
                       {entry.action.replace(/_/g, " ")}
                     </span>
                   </td>
                   <td
                     className="px-4 py-3 text-xs max-w-36 truncate"
-                    style={{ color: "var(--color-finops-text-secondary)" }}
+                    style={{ color: "var(--color-od-text-secondary)" }}
                     title={entry.input_summary}
                   >
                     {entry.input_summary}
                   </td>
                   <td
                     className="px-4 py-3 text-xs max-w-48 truncate"
-                    style={{ color: "var(--color-finops-text)" }}
+                    style={{ color: "var(--color-od-text-primary)" }}
                     title={entry.output_summary}
                   >
                     {entry.output_summary}
                   </td>
-                  <td className="px-4 py-3 font-mono text-xs" style={{ color: "var(--color-finops-text-secondary)" }}>
+                  <td className="px-4 py-3 font-mono text-xs" style={{ color: "var(--color-od-text-secondary)" }}>
                     {Math.round((entry.confidence ?? 0) * 100)}%
                   </td>
                   <td className="px-4 py-3">
@@ -212,8 +212,8 @@ export default function AuditPage() {
                       <button
                         onClick={() => approveEntry(entry.id)}
                         disabled={updating === entry.id}
-                        className="text-xs px-2 py-1 rounded border disabled:opacity-40 hover:bg-green-50 transition-colors"
-                        style={{ borderColor: "var(--color-finops-green)", color: "var(--color-finops-green)" }}
+                        className="text-xs px-2 py-1 rounded border disabled:opacity-40 hover:bg-[#C1FFEF] transition-colors"
+                        style={{ borderColor: "var(--color-od-success)", color: "var(--color-od-success)" }}
                       >
                         {updating === entry.id ? "…" : "Approve"}
                       </button>

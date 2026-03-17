@@ -15,9 +15,11 @@ from config import DB_PATH
 
 app = FastAPI(title="FinOps AI Agents", version="0.1.0")
 
+ALLOWED_ORIGINS = os.getenv("ALLOWED_ORIGINS", "http://localhost:3000").split(",")
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
+    allow_origins=ALLOWED_ORIGINS,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -115,6 +117,19 @@ def run_reconciliation():
     }
 
 
+@app.get("/recon/preview")
+def recon_preview():
+    conn = get_db(DB_PATH)
+    bank = [dict(r) for r in conn.execute(
+        "SELECT * FROM bank_statements ORDER BY date DESC LIMIT 10"
+    ).fetchall()]
+    gl = [dict(r) for r in conn.execute(
+        "SELECT * FROM gl_entries ORDER BY date DESC LIMIT 10"
+    ).fetchall()]
+    conn.close()
+    return {"bank": bank, "gl": gl}
+
+
 @app.get("/recon/invoices")
 def list_invoices(status: str = "unmatched", limit: int = 50):
     conn = get_db(DB_PATH)
@@ -149,6 +164,34 @@ def match_invoice(invoice_id: str):
     ), DB_PATH)
 
     return asdict(result)
+
+
+@app.get("/recon/invoices/{invoice_id}/detail")
+def invoice_detail(invoice_id: str):
+    import json as _json
+    conn = get_db(DB_PATH)
+    inv_row = conn.execute("SELECT * FROM invoices WHERE id = ?", (invoice_id,)).fetchone()
+    if not inv_row:
+        raise HTTPException(status_code=404, detail="Invoice not found")
+    invoice = dict(inv_row)
+
+    if isinstance(invoice.get("line_items"), str):
+        try:
+            invoice["line_items"] = _json.loads(invoice["line_items"])
+        except (ValueError, TypeError):
+            invoice["line_items"] = []
+
+    po = None
+    if invoice.get("po_number"):
+        po_row = conn.execute(
+            "SELECT * FROM purchase_orders WHERE po_number = ?",
+            (invoice["po_number"],)
+        ).fetchone()
+        if po_row:
+            po = dict(po_row)
+
+    conn.close()
+    return {"invoice": invoice, "purchase_order": po}
 
 
 @app.post("/recon/upload-invoice-pdf")
@@ -212,6 +255,17 @@ def list_periods():
     ).fetchall()
     conn.close()
     return [r["period"] for r in rows]
+
+
+@app.get("/flux/statements")
+def get_statements(period: str):
+    conn = get_db(DB_PATH)
+    rows = conn.execute(
+        "SELECT * FROM financial_statements WHERE period = ? ORDER BY section, line_item",
+        (period,),
+    ).fetchall()
+    conn.close()
+    return [dict(r) for r in rows]
 
 
 @app.get("/flux/analyze")
@@ -333,8 +387,13 @@ def policy_triage(body: dict):
 @app.get("/policy/sources")
 def list_policy_sources():
     chunks = get_policy_chunks()
-    sources = sorted({c["source"] for c in chunks})
-    return {"sources": sources, "chunk_count": len(chunks)}
+    sources_map: dict[str, dict] = {}
+    for c in chunks:
+        src = c["source"]
+        if src not in sources_map:
+            sources_map[src] = {"source": src, "chunk_count": 0, "preview": c["text"][:150]}
+        sources_map[src]["chunk_count"] += 1
+    return {"sources": list(sources_map.values()), "total_chunks": len(chunks)}
 
 
 # ── Audit Log ──────────────────────────────────────────────────────────────────
